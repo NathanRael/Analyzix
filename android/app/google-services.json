@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "70915927229",
+    "project_id": "hireiq-1f1bd",
+    "storage_bucket": "hireiq-1f1bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:70915927229:android:13b5accc0c31ca330c5bd4",
+        "android_client_info": {
+          "package_name": "com.example.hire_iq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBMnsxqtZs107ufQO-w38fZgeRBbyIQ7xM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
