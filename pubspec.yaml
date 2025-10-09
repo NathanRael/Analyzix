@@ -51,6 +51,7 @@ dependencies:
   iconsax_flutter: ^1.0.1
   tag_highlight_text: ^1.0.3
   firebase_core: ^4.1.1
+  firebase_auth: ^6.1.0
 
 
 dev_dependencies:
