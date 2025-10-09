@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hire_iq/services/auth_service.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -14,6 +15,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   static const String logo = "assets/icons/logo.svg";
   static const String googleLogo = "assets/icons/google_logo.svg";
+  final _authService = AuthService();
 
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -32,8 +34,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _handleRegister() {
     if (_formKey.currentState!.validate()) {
-      // Perform registration logic
-      // For now, just navigate to analysis or home screen
+      _authService.registerWithEmailPassword(
+        _emailController.text,
+        _passwordController.text,
+        _nameController.text,
+      );
       context.go("/login");
     }
   }
@@ -128,7 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) return "Email cannot be empty";
-                                final emailRegex = RegExp(r'^\w+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}$');
+                                final emailRegex = RegExp(r'^.+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}$');
                                 return emailRegex.hasMatch(value) ? null : 'Invalid email format';
                               },
                             ),

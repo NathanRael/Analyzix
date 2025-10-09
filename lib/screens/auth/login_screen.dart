@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hire_iq/services/auth_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -15,30 +16,32 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   static const String logo = "assets/icons/logo.svg";
   static const String googleLogo = "assets/icons/google_logo.svg";
+  final _authService = AuthService();
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-
   @override
   void dispose() {
-   _emailController.dispose();
-   _passwordController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   void _handleForgotPassword() {}
 
-
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
-      context.go("/analysis");
+      final result = await _authService.signInWithEmailPassword(
+        _emailController.text,
+        _passwordController.text,
+      );
+      if (result != null) {
+        context.go("/analysis");
+      }
     }
-
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 spacing: 24,
                 children: [
-                  SizedBox(height: 32,),
+                  SizedBox(height: 32),
                   Column(
                     children: [
                       SvgPicture.asset(logo, width: 128, height: 128),
@@ -65,16 +68,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
-                          Text("Where resumes meet the right jobs", style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FontStyle.italic
-                          ),)
+                          Text(
+                            "Where resumes meet the right jobs",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
                         ],
                       ),
                     ],
                   ),
-                  SizedBox(height: 12,),
+                  SizedBox(height: 12),
                   Form(
                     key: _formKey,
                     child: Column(
@@ -98,9 +104,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                 prefixIcon: Icon(Iconsax.send_2, size: 20),
                               ),
                               validator: (value) {
-                                if (value == null || value.isEmpty) return "Email cannot be empty";
-                                final emailRegex = RegExp(r'^\w+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}$');
-                                return emailRegex.hasMatch(value) ? null : 'Invalid email format';
+                                if (value == null || value.isEmpty)
+                                  return "Email cannot be empty";
+                                final emailRegex = RegExp(
+                                  r'^.+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}$',
+                                );
+                                return emailRegex.hasMatch(value)
+                                    ? null
+                                    : 'Invalid email format';
                               },
                             ),
                           ],
@@ -123,7 +134,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 hintText: "Enter your password",
                                 prefixIcon: Icon(Iconsax.key, size: 20),
                               ),
-                              validator: (value) => value == null || value.isEmpty ? "Password cannot be empty" : null,
+                              validator: (value) =>
+                                  value == null || value.isEmpty
+                                  ? "Password cannot be empty"
+                                  : null,
                             ),
                             SizedBox(height: 4),
                             Align(
@@ -135,15 +149,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                   style: TextStyle(
                                     fontSize: 15,
                                     decoration: TextDecoration.underline,
-                                    decorationColor: Colors.black.withOpacity(0.5),
+                                    decorationColor: Colors.black.withOpacity(
+                                      0.5,
+                                    ),
                                     decorationThickness: 2,
                                   ),
                                 ),
                               ),
                             ),
-                            SizedBox(
-                              height: 32,
-                            ),
+                            SizedBox(height: 32),
                             SizedBox(
                               width: double.infinity,
                               height: 48,
@@ -189,7 +203,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             spacing: 12,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              SvgPicture.asset(googleLogo, width: 24, height: 24),
+                              SvgPicture.asset(
+                                googleLogo,
+                                width: 24,
+                                height: 24,
+                              ),
                               Text(
                                 "Google",
                                 style: TextStyle(
@@ -217,7 +235,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
-                            decorationColor: Theme.of(context).colorScheme.primary,
+                            decorationColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
@@ -226,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
