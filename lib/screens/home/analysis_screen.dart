@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hire_iq/services/auth_service.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -9,13 +10,16 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
+  final _authService = AuthService();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Analysis")),
       body: Center(
         child: FilledButton(
-          onPressed: () => context.go("/login"),
+          onPressed: () {
+            _authService.signOut();
+          },
           child: Text("Logout"),
         ),
       ),
