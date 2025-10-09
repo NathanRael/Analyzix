@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,10 +25,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
@@ -65,4 +59,24 @@ class DefaultFirebaseOptions {
     storageBucket: 'hireiq-1f1bd.firebasestorage.app',
     iosBundleId: 'com.example.hireIq',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyA2RjeZbSK7RhyyRxpFEk2OWcwyw5p0ePY',
+    appId: '1:70915927229:web:dff4f4f35dab187b0c5bd4',
+    messagingSenderId: '70915927229',
+    projectId: 'hireiq-1f1bd',
+    authDomain: 'hireiq-1f1bd.firebaseapp.com',
+    storageBucket: 'hireiq-1f1bd.firebasestorage.app',
+    measurementId: 'G-NXGYGMMETQ',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyDlCT97nTd-ooIOVCGA_-MXlxu4D6fK7KQ',
+    appId: '1:70915927229:ios:42aaf83ab50f20720c5bd4',
+    messagingSenderId: '70915927229',
+    projectId: 'hireiq-1f1bd',
+    storageBucket: 'hireiq-1f1bd.firebasestorage.app',
+    iosBundleId: 'com.example.hireIq',
+  );
+
 }
