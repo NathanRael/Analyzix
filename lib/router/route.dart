@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hire_iq/screens/analysis/analysis_screen.dart';
 import 'package:hire_iq/screens/auth/login_screen.dart';
 import 'package:hire_iq/screens/auth/register_screen.dart';
-import 'package:hire_iq/screens/home/analysis_screen.dart';
+import 'package:hire_iq/screens/history/history_screen.dart';
+import 'package:hire_iq/screens/profile/profile_screen.dart';
 
 final _auth = FirebaseAuth.instance;
 
@@ -31,23 +33,35 @@ final GoRouter appRouter = GoRouter(
       builder: (BuildContext context, GoRouterState state) =>
           const AnalysisScreen(),
     ),
+    GoRoute(
+      path: '/history',
+      name: 'history',
+      builder: (BuildContext context, GoRouterState state) =>
+          const HistoryScreen(),
+    ),
+    GoRoute(
+      path: '/profile',
+      name: 'profile',
+      builder: (BuildContext context, GoRouterState state) =>
+          const ProfileScreen(),
+    ),
   ],
   redirect: (context, state) {
     final user = _auth.currentUser;
+    final inPublicRoute = ["/login", "/register"].contains(state.matchedLocation);
     final loggingIn = state.matchedLocation == '/login';
 
     if (user == null) {
-      return loggingIn ? null : '/login';
+      return inPublicRoute ? null : "/login";
     }
 
-    if (loggingIn) {
+    if (inPublicRoute) {
       return '/analysis';
     }
 
     return null;
-  }
+  },
 );
-
 
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<dynamic> stream) {
@@ -65,4 +79,3 @@ class GoRouterRefreshStream extends ChangeNotifier {
     super.dispose();
   }
 }
-
