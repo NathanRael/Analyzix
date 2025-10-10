@@ -43,6 +43,7 @@ class AppTheme {
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
+        backgroundColor: WidgetStatePropertyAll(AppColors.primary)
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
