@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hire_iq/services/auth_service.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -9,13 +10,19 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final _authService = AuthService();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Profile")),
       bottomNavigationBar: AppBottomNavigation(),
       body: Center(
-          child: Text("Profile")
+          child:  FilledButton(
+            onPressed: () {
+              _authService.signOut();
+            },
+            child: Text("Logout"),
+          ),
       ),
     );
   }

@@ -65,7 +65,7 @@ class _AppBottomNavigationState extends State<AppBottomNavigation> {
               BottomNavigationBarItem(
                 icon: Icon(Iconsax.calendar_search_copy, size: 24),
                 activeIcon: Icon(Iconsax.calendar_search, size: 24),
-                label: "Analysis History",
+                label: "History",
               ),
               BottomNavigationBarItem(
                 icon: Icon(Iconsax.user_copy, size: 24),

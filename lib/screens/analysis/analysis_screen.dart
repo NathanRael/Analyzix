@@ -1,6 +1,14 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hire_iq/services/auth_service.dart';
+import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -11,27 +19,301 @@ class AnalysisScreen extends StatefulWidget {
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
   final _authService = AuthService();
+  final _jobDescriptionController = TextEditingController();
+  File? resumeFile;
+
+  @override
+  void dispose() {
+    _jobDescriptionController.dispose();
+    super.dispose();
+  }
+
+  void _pickFile() async {
+    final result = await FilePicker.platform.pickFiles();
+    if (result != null) {
+      final path = result.files.single.path;
+      if (path != null) {
+        setState(() {
+          resumeFile = File(path);
+        });
+      }
+    } else {}
+  }
+
+  Widget _jobDescriptionBuilder() {
+    final List<String> suggestions = [
+      "Software Engineer",
+      "Frontend developer",
+      "Backend developer",
+      "Data Scientist",
+      "AI Engineer",
+    ];
+    return TypeAheadField<String>(
+      itemBuilder: (context, String suggestion) {
+        return ListTile(title: Text(suggestion));
+      },
+      onSelected: (String suggestion) {
+        _jobDescriptionController.text = suggestion;
+      },
+      controller: _jobDescriptionController,
+      suggestionsCallback: (pattern) {
+        return suggestions
+            .where(
+              (suggestion) =>
+                  suggestion.toLowerCase().contains(pattern.toLowerCase()),
+            )
+            .toList();
+      },
+      builder: (context, controller, focusNode) => TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        autofocus: false,
+        decoration: InputDecoration(
+          hintText: "Which job do you want to apply for ?",
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Analysis", style: TextStyle(
-        fontWeight: FontWeight.w600,
-        fontSize: 24
-      ),), backgroundColor: Colors.white,elevation: 1,),
-      bottomNavigationBar: AppBottomNavigation(),
-      body: SingleChildScrollView(
-        child: Column(
+      appBar: AppBar(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          spacing: 12,
           children: [
-            Center(
-              child: FilledButton(
-                onPressed: () {
-                  _authService.signOut();
-                },
-                child: Text("Logout"),
+            Container(
+              margin: EdgeInsets.only(left: 12),
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.primary,
+                    AppColors.primary.withValues(alpha: 0.6),
+                  ],
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
+                ),
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: Center(child: Icon(Iconsax.scan, color: Colors.white)),
+            ),
+            Column(
+              spacing: 4,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Analysis",
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
+                ),
+                Text(
+                  "Analyze your resume according to a job",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
             ),
           ],
+        ),
+        backgroundColor: Colors.white,
+        elevation: 1,
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(12),
+          child: Container(
+            color: Colors.black.withValues(alpha: 0.1),
+            height: 1.0,
+          ),
+        ),
+      ),
+      bottomNavigationBar: AppBottomNavigation(),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SingleChildScrollView(
+          child: Form(
+            child: Column(
+              spacing: 16,
+              children: [
+                SizedBox(height: 32),
+                Column(
+                  spacing: 16,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          "Job title",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        _jobDescriptionBuilder(),
+                      ],
+                    ),
+                    Column(
+                      spacing: 4,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Job description",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        TextFormField(
+                          keyboardType: TextInputType.multiline,
+                          minLines: 3,
+                          maxLines: null,
+                          decoration: InputDecoration(
+                            hintText: "Paste the job description here",
+                          ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          "Years of experience",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        TextFormField(
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            hintText: "Your years of experience",
+                          ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          "Resume",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Stack(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              height: 240,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.secondary.withOpacity(0.4),
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 24),
+                              child: Center(
+                                child: Column(
+                                  spacing: 8,
+                                  children: [
+                                    SvgPicture.asset(
+                                      "assets/images/resume.svg",
+                                      width: 86,
+                                      height: 86,
+                                    ),
+                                    Column(
+                                      children: [
+                                        Text(
+                                          "Upload your resume",
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        Text("(PDF, DOCX, TXT) "),
+                                      ],
+                                    ),
+                                    FilledButton(
+                                      onPressed: _pickFile,
+                                      style: ButtonStyle(
+                                        maximumSize: WidgetStatePropertyAll(
+                                          Size(double.infinity, 40),
+                                        ),
+                                        backgroundColor: WidgetStatePropertyAll(
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.secondary,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        "Select file",
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.normal,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                GestureDetector(
+                  onTap: () {},
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Theme.of(context).colorScheme.primary,
+                          Theme.of(context).colorScheme.secondary,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    height: 48,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Analyze resume",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Icon(Iconsax.flash, size: 24, color: Colors.white),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 40),
+              ],
+            ),
+          ),
         ),
       ),
     );
