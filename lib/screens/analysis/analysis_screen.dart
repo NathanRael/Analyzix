@@ -1,6 +1,4 @@
 import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,6 +7,7 @@ import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:flutter/material.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -29,7 +28,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   }
 
   void _pickFile() async {
-    final result = await FilePicker.platform.pickFiles();
+    /*final result = await FilePicker.platform.pickFiles();
     if (result != null) {
       final path = result.files.single.path;
       if (path != null) {
@@ -37,7 +36,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           resumeFile = File(path);
         });
       }
-    } else {}
+    } else {}*/
   }
 
   Widget _jobDescriptionBuilder() {
@@ -230,10 +229,16 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 child: Column(
                                   spacing: 8,
                                   children: [
-                                    SvgPicture.asset(
+                                    /*SvgPicture.asset(
                                       "assets/images/resume.svg",
                                       width: 86,
                                       height: 86,
+                                    ),*/
+                                    Image.asset(
+                                      "assets/images/resume.png",
+                                      width: 86,
+                                      height: 86,
+                                      fit: BoxFit.cover,
                                     ),
                                     Column(
                                       children: [

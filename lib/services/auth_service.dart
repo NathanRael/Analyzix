@@ -54,15 +54,15 @@ class AuthService {
       return result.user;
     } on FirebaseAuthException catch (e) {
       debugPrint('Error: $e');
-      Fluttertoast.showToast(
-        msg: e.message ?? "Invalid credential",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
+        Fluttertoast.showToast(
+          msg: e.message ?? "Invalid credential",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
       return null;
     }
   }
