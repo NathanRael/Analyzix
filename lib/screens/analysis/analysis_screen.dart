@@ -1,13 +1,13 @@
-import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:hire_iq/services/auth_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
-import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -19,7 +19,7 @@ class AnalysisScreen extends StatefulWidget {
 class _AnalysisScreenState extends State<AnalysisScreen> {
   final _authService = AuthService();
   final _jobDescriptionController = TextEditingController();
-  File? resumeFile;
+  PlatformFile? resumeFile;
 
   @override
   void dispose() {
@@ -28,15 +28,19 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   }
 
   void _pickFile() async {
-    /*final result = await FilePicker.platform.pickFiles();
+    final result = await FilePicker.platform.pickFiles();
     if (result != null) {
-      final path = result.files.single.path;
-      if (path != null) {
-        setState(() {
-          resumeFile = File(path);
-        });
-      }
-    } else {}*/
+      setState(() {
+        resumeFile = result.files.first;
+      });
+    } else {}
+  }
+
+
+  void _removeFile() {
+    setState(() {
+      resumeFile = null;
+    });
   }
 
   Widget _jobDescriptionBuilder() {
@@ -223,57 +227,106 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 ),
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 24),
-                              child: Center(
-                                child: Column(
-                                  spacing: 8,
-                                  children: [
-                                    /*SvgPicture.asset(
-                                      "assets/images/resume.svg",
-                                      width: 86,
-                                      height: 86,
-                                    ),*/
-                                    Image.asset(
-                                      "assets/images/resume.png",
-                                      width: 86,
-                                      height: 86,
-                                      fit: BoxFit.cover,
-                                    ),
-                                    Column(
-                                      children: [
-                                        Text(
-                                          "Upload your resume",
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w500,
+                            if (resumeFile != null)
+                              Positioned(
+                                right: 0,
+                                top: 0,
+                                child: IconButton(
+                                  onPressed: _removeFile,
+                                  icon: Icon(LucideIcons.x, size: 20),
+                                  style: ButtonStyle(
+                                    shape: WidgetStatePropertyAll(
+                                      RoundedRectangleBorder(
+                                        side: BorderSide(
+                                          color: Colors.black45.withOpacity(
+                                            0.2,
                                           ),
                                         ),
-                                        Text("(PDF, DOCX, TXT) "),
-                                      ],
-                                    ),
-                                    FilledButton(
-                                      onPressed: _pickFile,
-                                      style: ButtonStyle(
-                                        maximumSize: WidgetStatePropertyAll(
-                                          Size(double.infinity, 40),
-                                        ),
-                                        backgroundColor: WidgetStatePropertyAll(
-                                          Theme.of(
-                                            context,
-                                          ).colorScheme.secondary,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        "Select file",
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.normal,
-                                        ),
+                                        borderRadius: BorderRadius.circular(54),
                                       ),
                                     ),
-                                  ],
+                                  ),
                                 ),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 24),
+                              child: Column(
+                                children: [
+                                  if (resumeFile == null)
+                                    Center(
+                                      child: Column(
+                                        spacing: 8,
+                                        children: [
+                                          Image.asset(
+                                            "assets/images/resume.png",
+                                            width: 86,
+                                            height: 86,
+                                            fit: BoxFit.cover,
+                                          ),
+                                          Column(
+                                            children: [
+                                              Text(
+                                                "Upload your resume",
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                              Text("(PDF, DOCX, TXT) "),
+                                            ],
+                                          ),
+                                          FilledButton(
+                                            onPressed: _pickFile,
+                                            style: ButtonStyle(
+                                              maximumSize:
+                                                  WidgetStatePropertyAll(
+                                                    Size(double.infinity, 40),
+                                                  ),
+                                              backgroundColor:
+                                                  WidgetStatePropertyAll(
+                                                    Theme.of(
+                                                      context,
+                                                    ).colorScheme.secondary,
+                                                  ),
+                                            ),
+                                            child: Text(
+                                              "Select file",
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.normal,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  if (resumeFile != null)
+                                    Center(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          SvgPicture.asset(
+                                            "assets/images/pdf-file.svg",
+                                            width: 64,
+                                            height: 64,
+                                          ),
+                                          Text(
+                                            resumeFile!.name,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${(resumeFile!.size / (1024 * 1024)).toStringAsFixed(2)} Mb",
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ],
