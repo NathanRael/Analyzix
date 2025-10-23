@@ -18,17 +18,27 @@ class AnalysisScreen extends StatefulWidget {
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
   final _authService = AuthService();
-  final _jobDescriptionController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+  final _jobTitleController = TextEditingController();
+  final _jobDescController = TextEditingController();
+  final _yearsOfExpController = TextEditingController();
   PlatformFile? resumeFile;
+  bool _isAnalyzing = false;
 
   @override
   void dispose() {
-    _jobDescriptionController.dispose();
+    _jobTitleController.dispose();
+    _jobDescController.dispose();
+    _yearsOfExpController.dispose();
     super.dispose();
   }
 
   void _pickFile() async {
-    final result = await FilePicker.platform.pickFiles();
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ["jpg", "pdf", "doc", "docx", "png"],
+    );
     if (result != null) {
       setState(() {
         resumeFile = result.files.first;
@@ -36,14 +46,47 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     } else {}
   }
 
-
   void _removeFile() {
     setState(() {
       resumeFile = null;
     });
   }
 
-  Widget _jobDescriptionBuilder() {
+  void _clearForm() {
+    _jobDescController.clear();
+    _jobTitleController.clear();
+    _yearsOfExpController.clear();
+    if (_formKey.currentState != null) {
+      _formKey.currentState!.reset();
+    }
+    setState(() {
+      resumeFile = null;
+    });
+  }
+
+  void _analyzeResume() async {
+    if (_formKey.currentState!.validate()) {
+      try {
+        setState(() {
+          _isAnalyzing = true;
+        });
+        debugPrint(
+          "Job title: ${_jobTitleController.text}\n"
+          "Job description: ${_jobDescController.text}\n"
+          "Years of experience: ${_yearsOfExpController.text}\n"
+          "Resume: ${resumeFile?.name}",
+        );
+
+        _clearForm();
+      } finally {
+        setState(() {
+          _isAnalyzing = false;
+        });
+      }
+    }
+  }
+
+  Widget _jobTitleBuilder() {
     final List<String> suggestions = [
       "Software Engineer",
       "Frontend developer",
@@ -56,9 +99,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         return ListTile(title: Text(suggestion));
       },
       onSelected: (String suggestion) {
-        _jobDescriptionController.text = suggestion;
+        _jobTitleController.text = suggestion;
       },
-      controller: _jobDescriptionController,
+      controller: _jobTitleController,
       suggestionsCallback: (pattern) {
         return suggestions
             .where(
@@ -74,6 +117,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         decoration: InputDecoration(
           hintText: "Which job do you want to apply for ?",
         ),
+        validator: (value) {
+          if (value == null || value.isEmpty) {
+            return 'Please enter a job title';
+          }
+          return null;
+        },
       ),
     );
   }
@@ -137,6 +186,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SingleChildScrollView(
           child: Form(
+            key: _formKey,
             child: Column(
               spacing: 16,
               children: [
@@ -156,7 +206,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        _jobDescriptionBuilder(),
+                        _jobTitleBuilder(),
                       ],
                     ),
                     Column(
@@ -171,12 +221,19 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           ),
                         ),
                         TextFormField(
+                          controller: _jobDescController,
                           keyboardType: TextInputType.multiline,
                           minLines: 3,
                           maxLines: null,
                           decoration: InputDecoration(
                             hintText: "Paste the job description here",
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter a job description';
+                            }
+                            return null;
+                          },
                         ),
                       ],
                     ),
@@ -192,6 +249,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           ),
                         ),
                         TextFormField(
+                          controller: _yearsOfExpController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
@@ -199,6 +257,15 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           decoration: InputDecoration(
                             hintText: "Your years of experience",
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter your years of experience';
+                            }
+                            if (int.tryParse(value) == null) {
+                              return 'Please enter a valid number';
+                            }
+                            return null;
+                          },
                         ),
                       ],
                     ),
@@ -303,15 +370,16 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                   if (resumeFile != null)
                                     Center(
                                       child: Column(
+                                        spacing: 12,
                                         crossAxisAlignment:
                                             CrossAxisAlignment.center,
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
                                           SvgPicture.asset(
-                                            "assets/images/pdf-file.svg",
-                                            width: 64,
-                                            height: 64,
+                                            "assets/icons/pdf-file.svg",
+                                            width: 48,
+                                            height: 48,
                                           ),
                                           Text(
                                             resumeFile!.name,
@@ -321,7 +389,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                             ),
                                           ),
                                           Text(
-                                            "${(resumeFile!.size / (1024 * 1024)).toStringAsFixed(2)} Mb",
+                                            "${(resumeFile!.size / (1024 * 1024)).toStringAsFixed(2)} MB",
                                           ),
                                         ],
                                       ),
@@ -336,7 +404,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                   ],
                 ),
                 GestureDetector(
-                  onTap: () {},
+                  onTap: _analyzeResume,
                   child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
@@ -351,21 +419,38 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     height: 48,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Analyze resume",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                    child: _isAnalyzing
+                        ? Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Analyze resume",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              SizedBox(width: 12),
+                              Icon(
+                                Iconsax.flash,
+                                size: 24,
+                                color: Colors.white,
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(width: 12),
-                        Icon(Iconsax.flash, size: 24, color: Colors.white),
-                      ],
-                    ),
                   ),
                 ),
                 SizedBox(height: 40),
