@@ -4,7 +4,7 @@ class User {
   final String id;
   final String email;
   final String name;
-  final DateTime createdAt;
+  final Timestamp createdAt;
 
   User({
     required this.id,
@@ -19,7 +19,7 @@ class User {
       id: snapshot.id,
       name: data['name'] ?? '',
       email: data['email'] ?? '',
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      createdAt: data['createdAt'],
     );
   }
 
@@ -33,10 +33,10 @@ class User {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'email': email,
-      'createdAt': Timestamp.fromDate(createdAt),
-    };
+    return {'id': id, 'name': name, 'email': email, 'createdAt': createdAt};
+  }
+
+  Map<String, dynamic> toNewUserMap() {
+    return {'name': name, 'email': email, 'createdAt': createdAt};
   }
 }

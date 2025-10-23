@@ -1,13 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
-import 'package:hire_iq/services/auth_service.dart';
+import 'package:hire_iq/services/resume_extractor_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
+import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -17,25 +15,32 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
-  final _authService = AuthService();
-  final _jobDescriptionController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _jobTitleController = TextEditingController();
+  final _jobDescController = TextEditingController();
   PlatformFile? resumeFile;
+  bool _isAnalyzing = false;
+  String? fileError;
 
   @override
   void dispose() {
-    _jobDescriptionController.dispose();
+    _jobTitleController.dispose();
+    _jobDescController.dispose();
     super.dispose();
   }
 
   void _pickFile() async {
-    final result = await FilePicker.platform.pickFiles();
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ["jpg", "pdf", "doc", "docx", "png"],
+      withData: true,
+    );
     if (result != null) {
       setState(() {
-        resumeFile = result.files.first;
+        resumeFile = result.files.single;
       });
     } else {}
   }
-
 
   void _removeFile() {
     setState(() {
@@ -43,7 +48,51 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     });
   }
 
-  Widget _jobDescriptionBuilder() {
+  void _clearForm() {
+    _jobDescController.clear();
+    _jobTitleController.clear();
+    if (_formKey.currentState != null) {
+      _formKey.currentState!.reset();
+    }
+    setState(() {
+      resumeFile = null;
+      fileError = null;
+    });
+  }
+
+  void _analyzeResume() async {
+    if (resumeFile == null) {
+      setState(() {
+        fileError = "Please select a file";
+      });
+    }
+
+    if (_formKey.currentState!.validate() && resumeFile != null) {
+      try {
+        setState(() {
+          _isAnalyzing = true;
+        });
+        debugPrint(
+          "Job title: ${_jobTitleController.text}\n"
+          "Job description: ${_jobDescController.text}\n"
+          "Resume: ${resumeFile?.name}",
+        );
+
+        // Extract the resume contents => Use llm to provide feedbacks => store the results
+        final re = ResumeExtractorService();
+        final extractedText = await re.extractText(resumeFile!);
+
+        debugPrint(extractedText);
+        _clearForm();
+      } finally {
+        setState(() {
+          _isAnalyzing = false;
+        });
+      }
+    }
+  }
+
+  Widget _jobTitleBuilder() {
     final List<String> suggestions = [
       "Software Engineer",
       "Frontend developer",
@@ -56,9 +105,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         return ListTile(title: Text(suggestion));
       },
       onSelected: (String suggestion) {
-        _jobDescriptionController.text = suggestion;
+        _jobTitleController.text = suggestion;
       },
-      controller: _jobDescriptionController,
+      controller: _jobTitleController,
       suggestionsCallback: (pattern) {
         return suggestions
             .where(
@@ -74,6 +123,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         decoration: InputDecoration(
           hintText: "Which job do you want to apply for ?",
         ),
+        validator: (value) {
+          if (value == null || value.isEmpty) {
+            return 'Please enter a job title';
+          }
+          return null;
+        },
       ),
     );
   }
@@ -137,6 +192,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SingleChildScrollView(
           child: Form(
+            key: _formKey,
             child: Column(
               spacing: 16,
               children: [
@@ -156,7 +212,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        _jobDescriptionBuilder(),
+                        _jobTitleBuilder(),
                       ],
                     ),
                     Column(
@@ -171,172 +227,32 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           ),
                         ),
                         TextFormField(
+                          controller: _jobDescController,
                           keyboardType: TextInputType.multiline,
                           minLines: 3,
                           maxLines: null,
                           decoration: InputDecoration(
                             hintText: "Paste the job description here",
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter a job description';
+                            }
+                            return null;
+                          },
                         ),
                       ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        Text(
-                          "Years of experience",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        TextFormField(
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            hintText: "Your years of experience",
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        Text(
-                          "Resume",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Stack(
-                          children: [
-                            Container(
-                              width: double.infinity,
-                              height: 240,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.secondary.withOpacity(0.4),
-                                  width: 1,
-                                ),
-                              ),
-                            ),
-                            if (resumeFile != null)
-                              Positioned(
-                                right: 0,
-                                top: 0,
-                                child: IconButton(
-                                  onPressed: _removeFile,
-                                  icon: Icon(LucideIcons.x, size: 20),
-                                  style: ButtonStyle(
-                                    shape: WidgetStatePropertyAll(
-                                      RoundedRectangleBorder(
-                                        side: BorderSide(
-                                          color: Colors.black45.withOpacity(
-                                            0.2,
-                                          ),
-                                        ),
-                                        borderRadius: BorderRadius.circular(54),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 24),
-                              child: Column(
-                                children: [
-                                  if (resumeFile == null)
-                                    Center(
-                                      child: Column(
-                                        spacing: 8,
-                                        children: [
-                                          Image.asset(
-                                            "assets/images/resume.png",
-                                            width: 86,
-                                            height: 86,
-                                            fit: BoxFit.cover,
-                                          ),
-                                          Column(
-                                            children: [
-                                              Text(
-                                                "Upload your resume",
-                                                style: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                              Text("(PDF, DOCX, TXT) "),
-                                            ],
-                                          ),
-                                          FilledButton(
-                                            onPressed: _pickFile,
-                                            style: ButtonStyle(
-                                              maximumSize:
-                                                  WidgetStatePropertyAll(
-                                                    Size(double.infinity, 40),
-                                                  ),
-                                              backgroundColor:
-                                                  WidgetStatePropertyAll(
-                                                    Theme.of(
-                                                      context,
-                                                    ).colorScheme.secondary,
-                                                  ),
-                                            ),
-                                            child: Text(
-                                              "Select file",
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.normal,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  if (resumeFile != null)
-                                    Center(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          SvgPicture.asset(
-                                            "assets/images/pdf-file.svg",
-                                            width: 64,
-                                            height: 64,
-                                          ),
-                                          Text(
-                                            resumeFile!.name,
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                          Text(
-                                            "${(resumeFile!.size / (1024 * 1024)).toStringAsFixed(2)} Mb",
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    ResumeUpload(
+                      resumeFile: resumeFile,
+                      onPickFile: _pickFile,
+                      onRemoveFile: _removeFile,
+                      fileError: fileError,
                     ),
                   ],
                 ),
                 GestureDetector(
-                  onTap: () {},
+                  onTap: _analyzeResume,
                   child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
@@ -351,21 +267,38 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     height: 48,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Analyze resume",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                    child: _isAnalyzing
+                        ? Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Analyze Resume",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              SizedBox(width: 12),
+                              Icon(
+                                Iconsax.flash,
+                                size: 24,
+                                color: Colors.white,
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(width: 12),
-                        Icon(Iconsax.flash, size: 24, color: Colors.white),
-                      ],
-                    ),
                   ),
                 ),
                 SizedBox(height: 40),

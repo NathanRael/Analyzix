@@ -1,18 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:hire_iq/models/analysis_report.dart' show AnalysisReport;
 
 class ResumeSubmission {
   final String id;
   final DocumentReference userId;
   final String jobTitle;
   final String jobDescription;
-  final int? yearsOfExperience;
   final String? resumeUrl;
   final String? resumeText;
-  final double? matchRate;
-  final String? verdict;
-  final List<String>? matchedKeywords;
-  final List<String>? missingKeywords;
-  final List<String>? suggestions;
+
+  final AnalysisReport? analysisReport;
+
   final DateTime createdAt;
   final DateTime? analyzedAt;
 
@@ -21,70 +19,69 @@ class ResumeSubmission {
     required this.userId,
     required this.jobTitle,
     required this.jobDescription,
-    this.yearsOfExperience,
     this.resumeUrl,
     this.resumeText,
-    this.matchRate,
-    this.verdict,
-    this.matchedKeywords,
-    this.missingKeywords,
-    this.suggestions,
+    this.analysisReport,
     required this.createdAt,
     this.analyzedAt,
   });
 
+  // --- FACTORY FROM SNAPSHOT (Firestore) ---
   factory ResumeSubmission.fromSnapshot(DocumentSnapshot snapshot) {
     final data = snapshot.data() as Map<String, dynamic>;
     return ResumeSubmission(
       id: snapshot.id,
-      userId: data['userId'],
+      userId: data['userId'] as DocumentReference,
       jobTitle: data['jobTitle'] ?? '',
       jobDescription: data['jobDescription'] ?? '',
-      yearsOfExperience: data['yearsOfExperience'],
-      resumeUrl: data['resumeUrl'],
-      resumeText: data['resumeText'],
-      matchRate: (data['matchRate'] as num?)?.toDouble(),
-      verdict: data['verdict'],
-      matchedKeywords: (data['matchedKeywords'] as List<dynamic>?)?.cast<String>(),
-      missingKeywords: (data['missingKeywords'] as List<dynamic>?)?.cast<String>(),
-      suggestions: (data['suggestions'] as List<dynamic>?)?.cast<String>(),
+      resumeUrl: data['resumeUrl'] as String?,
+      resumeText: data['resumeText'] as String?,
+
+      // MAPPING NEW FIELD: Casts the Firestore Map directly.
+      analysisReport: data['analysisReport'] != null
+          ? AnalysisReport.fromMap(
+              data['analysisReport'] as Map<String, dynamic>,
+            )
+          : null,
+
       createdAt: (data['createdAt'] as Timestamp).toDate(),
-      analyzedAt: data['analyzedAt'] != null ? (data['analyzedAt'] as Timestamp).toDate() : null,
+      analyzedAt: data['analyzedAt'] != null
+          ? (data['analyzedAt'] as Timestamp).toDate()
+          : null,
     );
   }
 
+  // --- FACTORY FROM JSON (e.g., API response) ---
   factory ResumeSubmission.fromJson(Map<String, dynamic> json) {
     return ResumeSubmission(
-      id: json['id'],
-      userId: json['userId'],
-      jobTitle: json['jobTitle'],
-      jobDescription: json['jobDescription'],
-      yearsOfExperience: json['yearsOfExperience'],
-      resumeUrl: json['resumeUrl'],
-      resumeText: json['resumeText'],
-      matchRate: (json['matchRate'] as num?)?.toDouble(),
-      verdict: json['verdict'],
-      matchedKeywords: (json['matchedKeywords'] as List<dynamic>?)?.cast<String>(),
-      missingKeywords: (json['missingKeywords'] as List<dynamic>?)?.cast<String>(),
-      suggestions: (json['suggestions'] as List<dynamic>?)?.cast<String>(),
-      createdAt: json['createdAt'],
-      analyzedAt: json['analyzedAt'],
+      id: json['id'] as String,
+      userId: json['userId'] as DocumentReference,
+      jobTitle: json['jobTitle'] as String,
+      jobDescription: json['jobDescription'] as String,
+      resumeUrl: json['resumeUrl'] as String?,
+      resumeText: json['resumeText'] as String?,
+
+      // MAPPING NEW FIELD
+      analysisReport: json['analysisReport'] != null ? AnalysisReport.fromMap(json['analysisReport'] as Map<String, dynamic>) : null,
+
+      // Assuming API provides DateTime/String that is converted externally
+      createdAt: json['createdAt'] as DateTime,
+      analyzedAt: json['analyzedAt'] as DateTime?,
     );
   }
 
+  // --- TO MAP (for writing to Firestore) ---
   Map<String, dynamic> toMap() {
     return {
       'userId': userId,
       'jobTitle': jobTitle,
       'jobDescription': jobDescription,
-      if (yearsOfExperience != null) 'yearsOfExperience': yearsOfExperience,
       if (resumeUrl != null) 'resumeUrl': resumeUrl,
       if (resumeText != null) 'resumeText': resumeText,
-      if (matchRate != null) 'matchRate': matchRate,
-      if (verdict != null) 'verdict': verdict,
-      if (matchedKeywords != null) 'matchedKeywords': matchedKeywords,
-      if (missingKeywords != null) 'missingKeywords': missingKeywords,
-      if (suggestions != null) 'suggestions': suggestions,
+
+      // MAPPING NEW FIELD
+      if (analysisReport != null) 'analysisReport': analysisReport!.toMap(),
+
       'createdAt': Timestamp.fromDate(createdAt),
       if (analyzedAt != null) 'analyzedAt': Timestamp.fromDate(analyzedAt!),
     };
