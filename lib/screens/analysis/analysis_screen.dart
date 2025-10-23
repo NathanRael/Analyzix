@@ -1,6 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hire_iq/models/resume_submission.dart';
+import 'package:hire_iq/services/resume_analysis_service.dart';
 import 'package:hire_iq/services/resume_extractor_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
@@ -15,9 +20,11 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
+  final _fireStore = FirebaseFirestore.instance;
   final _formKey = GlobalKey<FormState>();
   final _jobTitleController = TextEditingController();
   final _jobDescController = TextEditingController();
+  final activeUser = FirebaseAuth.instance.currentUser;
   PlatformFile? resumeFile;
   bool _isAnalyzing = false;
   String? fileError;
@@ -78,11 +85,24 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           "Resume: ${resumeFile?.name}",
         );
 
-        // Extract the resume contents => Use llm to provide feedbacks => store the results
         final re = ResumeExtractorService();
         final extractedText = await re.extractText(resumeFile!);
 
-        debugPrint(extractedText);
+        final resumeAnalysisService = ResumeAnalysisService();
+
+        final docRef = _fireStore.collection("resumeSubmissions").doc();
+        final id = docRef.id;
+
+        final resumeSubmission = ResumeSubmission(
+          id: id,
+          userId: _fireStore.doc("users/${activeUser!.uid}"),
+          jobTitle: _jobTitleController.text,
+          jobDescription: _jobDescController.text,
+          resumeText: extractedText,
+          createdAt: DateTime.now(),
+        );
+        await resumeAnalysisService.insertResumeSubmission(resumeSubmission);
+        context.go("/analysis/$id");
         _clearForm();
       } finally {
         setState(() {
