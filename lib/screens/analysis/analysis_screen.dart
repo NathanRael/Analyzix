@@ -1,14 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
-import 'package:hire_iq/services/auth_service.dart';
+import 'package:hire_iq/services/resume_extractor_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
@@ -18,8 +15,6 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
-  final _authService = AuthService();
-
   final _formKey = GlobalKey<FormState>();
   final _jobTitleController = TextEditingController();
   final _jobDescController = TextEditingController();
@@ -38,10 +33,11 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ["jpg", "pdf", "doc", "docx", "png"],
+      withData: true,
     );
     if (result != null) {
       setState(() {
-        resumeFile = result.files.first;
+        resumeFile = result.files.single;
       });
     } else {}
   }
@@ -70,6 +66,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         fileError = "Please select a file";
       });
     }
+
     if (_formKey.currentState!.validate() && resumeFile != null) {
       try {
         setState(() {
@@ -81,6 +78,11 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           "Resume: ${resumeFile?.name}",
         );
 
+        // Extract the resume contents => Use llm to provide feedbacks => store the results
+        final re = ResumeExtractorService();
+        final extractedText = await re.extractText(resumeFile!);
+
+        debugPrint(extractedText);
         _clearForm();
       } finally {
         setState(() {
