@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
+import 'package:hire_iq/services/ai/ai_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart' show Iconsax;
 
@@ -16,6 +17,23 @@ class AnalysisResultScreen extends ConsumerStatefulWidget {
 }
 
 class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
+  final _aiService = AiService();
+
+  void _getAnalysisReport() async {
+    final resumeSubmissionId = widget.resumeSubmissionId;
+    final userResumeSubmission = ref
+        .watch(userResumeSubmissionProvider(resumeSubmissionId))
+        .value;
+
+    if (userResumeSubmission == null) return;
+
+    _aiService.provideResumeAnalysisReport(
+      resumeText: userResumeSubmission.resumeText!,
+      jobTitle: userResumeSubmission.jobTitle,
+      jobDescription: userResumeSubmission.jobDescription,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final resumeSubmissionId = widget.resumeSubmissionId;
@@ -48,7 +66,6 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
       body: Center(
         child: userResumeSubmission.when(
           data: (data) {
-            debugPrint("Data: ${data.toMap()}");
             return Text(data.jobTitle);
           },
           error: (Object error, StackTrace stackTrace) {
@@ -95,6 +112,10 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
             );
           },
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _getAnalysisReport,
+        child: Text("Get"),
       ),
     );
   }

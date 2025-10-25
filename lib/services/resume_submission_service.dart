@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart'
     show FirebaseFirestore, CollectionReference;
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:hire_iq/constants/ai_config.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 
 class ResumeSubmissionService {

@@ -7,7 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart'
     show Fluttertoast, Toast, ToastGravity;
-import 'package:hire_iq/models/appFile.dart';
+import 'package:hire_iq/models/app_file.dart';
 import 'package:hire_iq/utils/helpers.dart';
 
 class StorageService {
