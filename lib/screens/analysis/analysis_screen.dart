@@ -30,6 +30,14 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   String? fileError;
 
   @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.go('/analysis/1');
+    });
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _jobTitleController.dispose();
     _jobDescController.dispose();

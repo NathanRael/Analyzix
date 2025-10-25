@@ -6,6 +6,7 @@ import 'package:hire_iq/models/resume_submission.dart' show ResumeSubmission;
 class ResumeAnalysisService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+
   Future<void> insertResumeSubmission(ResumeSubmission submission) async {
     final CollectionReference submissionsCollection = _firestore.collection(
       'resumeSubmissions',
@@ -19,4 +20,7 @@ class ResumeAnalysisService {
       throw Exception(e);
     }
   }
+
+
+
 }

@@ -61,6 +61,9 @@ dependencies:
   image_picker: ^1.2.0
   google_mlkit_text_recognition: ^0.15.0
   syncfusion_flutter_pdf: ^31.1.19
+  langchain: ^0.8.0+1
+  langchain_openai: ^0.8.0+1
+
 
 
 dev_dependencies:

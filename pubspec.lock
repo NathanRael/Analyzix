@@ -856,6 +856,38 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.9.5"
+  langchain:
+    dependency: "direct main"
+    description:
+      name: langchain
+      sha256: "15ceb288038a34f94250d8eec7378fa70589ad8c626d5aefa0238f3d47a9e1f9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.0+1"
+  langchain_core:
+    dependency: transitive
+    description:
+      name: langchain_core
+      sha256: "9179f40c816f4c59644840f64ef884612530906e9bf4057de298d7454005a242"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.0+1"
+  langchain_openai:
+    dependency: "direct main"
+    description:
+      name: langchain_openai
+      sha256: "2def12c10ec9d27bb27d9627adb82900e97c307198f229696020128bf18a22fe"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.0+1"
+  langchain_tiktoken:
+    dependency: transitive
+    description:
+      name: langchain_tiktoken
+      sha256: c1804f4b3e56574ca67e562305d9f11e3eabe3c8aa87fea8635992f7efc66674
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   leak_tracker:
     dependency: transitive
     description:
@@ -952,6 +984,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.5.0"
+  openai_dart:
+    dependency: transitive
+    description:
+      name: openai_dart
+      sha256: "9c74e1ff38243c8987890d9fe4d03f5298352576d4db3a90402625f3f21e2164"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.0+1"
   package_config:
     dependency: transitive
     description:
