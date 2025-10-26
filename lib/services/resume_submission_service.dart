@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart'
     show FirebaseFirestore, CollectionReference;
 import 'package:flutter/material.dart';
-import 'package:hire_iq/constants/ai_config.dart';
+import 'package:hire_iq/models/analysis_report.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 
 class ResumeSubmissionService {
@@ -33,6 +33,21 @@ class ResumeSubmissionService {
     } catch (e) {
       debugPrint('Error inserting ResumeSubmission: $e');
       throw Exception(e);
+    }
+  }
+
+  Future<void> updateResumeSubmissionAnalysisReport(
+    String resumeSubmissionId,
+    AnalysisReport analysisReport,
+  ) async {
+    try {
+      final resumeSubRef = _firestore
+          .collection(_collectionName)
+          .doc(resumeSubmissionId);
+
+      await resumeSubRef.update({"analysisReport": analysisReport.toMap()});
+    } catch (e) {
+      debugPrint("An error occurred when updating analysis report : $e");
     }
   }
 

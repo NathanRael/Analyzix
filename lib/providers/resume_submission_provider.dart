@@ -18,7 +18,6 @@ Future<List<ResumeSubmission>> userResumeSubmissions(Ref ref) async {
       .getUserResumeSubmissions(userId);
 }
 
-
 @riverpod
 Future<ResumeSubmission> userResumeSubmission(
   Ref ref,

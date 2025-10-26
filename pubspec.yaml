@@ -63,6 +63,7 @@ dependencies:
   syncfusion_flutter_pdf: ^31.1.19
   langchain: ^0.8.0+1
   langchain_openai: ^0.8.0+1
+  shared_preferences: ^2.5.3
 
 
 

@@ -31,9 +31,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.go('/analysis/1');
-    });
     super.initState();
   }
 

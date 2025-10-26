@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
+import 'package:hire_iq/services/resume_submission_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart' show Iconsax;
 
@@ -18,28 +20,37 @@ class AnalysisResultScreen extends ConsumerStatefulWidget {
 
 class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
   final _aiService = AiService();
+  final _resumeSubmissionService = ResumeSubmissionService();
 
-  void _getAnalysisReport() async {
+  AsyncValue<ResumeSubmission> _getUserResumeSubmission() {
     final resumeSubmissionId = widget.resumeSubmissionId;
-    final userResumeSubmission = ref
-        .watch(userResumeSubmissionProvider(resumeSubmissionId))
-        .value;
+    return ref.watch(userResumeSubmissionProvider(resumeSubmissionId));
+  }
 
+  void _analyzeUserResume() async {
+    final userResumeSubmission = _getUserResumeSubmission().value;
     if (userResumeSubmission == null) return;
 
-    _aiService.provideResumeAnalysisReport(
+    if (userResumeSubmission.analysisReport != null) {
+      debugPrint("Analysis report already exists.");
+      return;
+    }
+
+    final analysisReport = await _aiService.provideResumeAnalysisReport(
       resumeText: userResumeSubmission.resumeText!,
       jobTitle: userResumeSubmission.jobTitle,
       jobDescription: userResumeSubmission.jobDescription,
+    );
+
+    _resumeSubmissionService.updateResumeSubmissionAnalysisReport(
+      userResumeSubmission.id,
+      analysisReport,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final resumeSubmissionId = widget.resumeSubmissionId;
-    final userResumeSubmission = ref.watch(
-      userResumeSubmissionProvider(resumeSubmissionId),
-    );
+    final userResumeSubmission = _getUserResumeSubmission();
 
     return Scaffold(
       appBar: AppBar(
@@ -114,7 +125,7 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _getAnalysisReport,
+        onPressed: _analyzeUserResume,
         child: Text("Get"),
       ),
     );
