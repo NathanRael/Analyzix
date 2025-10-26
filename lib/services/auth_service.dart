@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:hire_iq/models/user.dart' as UserMap;
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -24,11 +25,17 @@ class AuthService {
 
       if (user != null) {
         try {
-          await _firestore.collection('users').doc(user.uid).set({
-            'name': name,
-            'email': user.email,
-            'createdAt': Timestamp.now(),
-          });
+          final userMap = UserMap.User(
+            id: "",
+            email: email,
+            name: name,
+            createdAt: Timestamp.now(),
+          );
+
+          await _firestore
+              .collection('users')
+              .doc(user.uid)
+              .set(userMap.toNewUserMap());
           debugPrint("User data saved to Firestore");
         } catch (e) {
           debugPrint("Error saving user data to Firestore: $e");
@@ -65,6 +72,10 @@ class AuthService {
       );
       return null;
     }
+  }
+
+  Future<User?> getActiveUser() async {
+    return _auth.currentUser;
   }
 
   Future<void> signOut() async {

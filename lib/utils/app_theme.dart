@@ -22,8 +22,10 @@ class AppTheme {
     // This is the recommended way for Material 3.
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      // Optional: Set brightness for light or dark mode defaults
       brightness: Brightness.light,
+    ).copyWith(
+      secondary: AppColors.secondary,
+      primary: AppColors.primary
     ),
 
     // 2. You can still set individual properties if needed:
@@ -43,11 +45,12 @@ class AppTheme {
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
+        backgroundColor: WidgetStatePropertyAll(AppColors.primary)
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: Colors.white.withValues(alpha: 0.2),
       contentPadding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -74,4 +77,5 @@ class AppTheme {
 
 class AppColors {
   static const Color primary = Color.fromRGBO(31, 197, 182, 1);
+  static const Color secondary = Color.fromRGBO(122, 94, 185, 1);
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart' show Fluttertoast, Toast, ToastGravity;
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/services/auth_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../services/connection_service.dart' show ConnectionService;
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,10 +20,14 @@ class _LoginScreenState extends State<LoginScreen> {
   static const String logo = "assets/icons/logo.svg";
   static const String googleLogo = "assets/icons/google_logo.svg";
   final _authService = AuthService();
+  final _connectionService = ConnectionService();
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  bool _isLoading = false;
+
 
   @override
   void dispose() {
@@ -33,12 +40,53 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
-      final result = await _authService.signInWithEmailPassword(
-        _emailController.text,
-        _passwordController.text,
-      );
-      if (result != null) {
-        context.go("/analysis");
+      final hasConnection = await _connectionService.hasInternetConnection();
+
+      if (!hasConnection) {
+        Fluttertoast.showToast(
+          msg: "No internet connection. Please check your network.",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+        return;
+      }
+
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        final result = await _authService.signInWithEmailPassword(
+          _emailController.text,
+          _passwordController.text,
+        );
+
+        if (result != null && mounted) {
+          context.go("/analysis");
+        }
+      } catch (e) {
+        setState(() {
+          _isLoading = false;
+        });
+        Fluttertoast.showToast(
+          msg: e.toString(),
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
       }
     }
   }
@@ -65,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context).primaryColor,
                             ),
                           ),
                           Text(
@@ -99,6 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             TextFormField(
                               controller: _emailController,
+                              enabled: !_isLoading,
                               decoration: InputDecoration(
                                 hintText: "Enter your email",
                                 prefixIcon: Icon(Iconsax.send_2, size: 20),
@@ -129,13 +178,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             TextFormField(
                               controller: _passwordController,
+                              enabled: !_isLoading,
                               obscureText: true,
                               decoration: InputDecoration(
                                 hintText: "Enter your password",
                                 prefixIcon: Icon(Iconsax.key, size: 20),
                               ),
                               validator: (value) =>
-                                  value == null || value.isEmpty
+                              value == null || value.isEmpty
                                   ? "Password cannot be empty"
                                   : null,
                             ),
@@ -162,8 +212,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: double.infinity,
                               height: 48,
                               child: FilledButton(
-                                onPressed: _handleLogin,
-                                child: Text("Login"),
+                                onPressed: _isLoading ? null : _handleLogin,
+                                child: _isLoading
+                                    ? SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                                    : Text("Login"),
                               ),
                             ),
                           ],
@@ -185,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 48,
                         width: double.infinity,
                         child: OutlinedButton(
-                          onPressed: () {},
+                          onPressed: _isLoading ? null : () {},
                           style: ButtonStyle(
                             side: WidgetStatePropertyAll(
                               BorderSide(
@@ -241,7 +302,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
-                              context.go("/register");
+                              if (!_isLoading) {
+                                context.go("/register");
+                              }
                             },
                         ),
                       ],
