@@ -62,11 +62,6 @@ final route = GoRouter(
     ),
   ],
   redirect: (context, state) async {
-    /*final goingOffline = !hasConnection;
-      final viewingOfflinePage = state.matchedLocation == '/offline';
-
-      if (goingOffline && !viewingOfflinePage) return '/offline';*/
-
     final user = _auth.currentUser;
     final inPublicRoute = [
       "/login",

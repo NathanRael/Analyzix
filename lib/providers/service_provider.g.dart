@@ -43,5 +43,22 @@ final authServiceProvider = AutoDisposeProvider<AuthService>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef AuthServiceRef = AutoDisposeProviderRef<AuthService>;
+String _$userUsageServiceHash() => r'2b554b30f4d3b9df19ecdb09cf316610fdaefa4d';
+
+/// See also [userUsageService].
+@ProviderFor(userUsageService)
+final userUsageServiceProvider = AutoDisposeProvider<UserUsageService>.internal(
+  userUsageService,
+  name: r'userUsageServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$userUsageServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef UserUsageServiceRef = AutoDisposeProviderRef<UserUsageService>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

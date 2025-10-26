@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hire_iq/providers/auth_provider.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
+import 'package:hire_iq/providers/user_usage_provider.dart';
 import 'package:hire_iq/services/auth_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
@@ -23,6 +24,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final activeUserAsync = ref.watch(activeUserProvider);
     final userResumeSubmissionsAsync = ref.watch(userResumeSubmissionsProvider);
+    final userUsage = ref.watch(userUsageProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -102,9 +104,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           iconData: LucideIcons.fileScan,
                         ),
                         StatCard(
-                          name: "Token",
+                          name: "Token left",
                           description: "Token left for daily analysis",
-                          value: "4",
+                          value: userUsage.when(
+                            data: (data) => (data.dailyLimit - data.analysesCount).toString(),
+                            error: (error, _) => "0",
+                            loading: () => "...",
+                          ),
                           iconData: LucideIcons.coins,
                         ),
                       ],

@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/models/resume_submission.dart';
+import 'package:hire_iq/providers/auth_provider.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
+import 'package:hire_iq/providers/user_usage_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
 import 'package:hire_iq/services/resume_submission_service.dart';
+import 'package:hire_iq/services/user_usage_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_result/feedback_header.dart';
 import 'package:hire_iq/widgets/analysis_result/feedback_list_item.dart';
@@ -39,22 +42,21 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
       setState(() {
         _isReAnalyzing = true;
       });
+
+
+
+
       final userResumeSubmission = _getUserResumeSubmission().value;
       if (userResumeSubmission == null) return;
 
-/*    if (userResumeSubmission.analysisReport != null) {
-      debugPrint("Analysis report already exists.");
-      return;
-    }*/
-
+      final userId = ref.watch(activeUserProvider).value!.id;
       final analysisReport = await _aiService.provideResumeAnalysisReport(
         resumeText: userResumeSubmission.resumeText!,
         jobTitle: userResumeSubmission.jobTitle,
         jobDescription: userResumeSubmission.jobDescription,
+        userId: userId,
+        ref : ref
       );
-
-
-      debugPrint("Analysis report : ${analysisReport.matchSummary}");
 
       _resumeSubmissionService.updateResumeSubmissionAnalysisReport(
         userResumeSubmission.id,
@@ -76,8 +78,6 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
         _isReAnalyzing = false;
       });
     }
-
-
   }
 
   String _formatSectionTitle(String key) {
@@ -230,53 +230,53 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
                           ),
 
                           // Matched/Missing details (if present)
-                         Column(
-                           mainAxisAlignment: MainAxisAlignment.start,
-                           crossAxisAlignment: CrossAxisAlignment.start,
-                           spacing: 2,
-                           children: [
-                             if (analysis.matched?.isNotEmpty == true) ...[
-                               Text(
-                                 "Matched Details:",
-                                 style: TextStyle(fontWeight: FontWeight.w500),
-                               ),
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              if (analysis.matched?.isNotEmpty == true) ...[
+                                Text(
+                                  "Matched Details:",
+                                  style: TextStyle(fontWeight: FontWeight.w500),
+                                ),
 
-                               Wrap(
-                                 spacing: 4.0,
-                                 runSpacing: 4.0,
-                                 children: [
-                                   ...analysis.matched!.map(
-                                         (item) => KeywordBadge(
-                                       keyword: item,
-                                       color: Colors.green.shade600,
-                                     ),
-                                   ),
-                                 ],
-                               ),
+                                Wrap(
+                                  spacing: 4.0,
+                                  runSpacing: 4.0,
+                                  children: [
+                                    ...analysis.matched!.map(
+                                      (item) => KeywordBadge(
+                                        keyword: item,
+                                        color: Colors.green.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
 
-                               const SizedBox(height: 8),
-                             ],
+                                const SizedBox(height: 8),
+                              ],
 
-                             if (analysis.missing?.isNotEmpty == true) ...[
-                               const Text(
-                                 "Missing Details:",
-                                 style: TextStyle(fontWeight: FontWeight.w500),
-                               ),
-                               Wrap(
-                                 spacing: 4.0,
-                                 runSpacing: 4.0,
-                                 children: [
-                                   ...analysis.missing!.map(
-                                         (item) => KeywordBadge(
-                                       keyword: item,
-                                       color: Colors.red.shade600,
-                                     ),
-                                   ),
-                                 ],
-                               ),
-                             ],
-                           ],
-                         )
+                              if (analysis.missing?.isNotEmpty == true) ...[
+                                const Text(
+                                  "Missing Details:",
+                                  style: TextStyle(fontWeight: FontWeight.w500),
+                                ),
+                                Wrap(
+                                  spacing: 4.0,
+                                  runSpacing: 4.0,
+                                  children: [
+                                    ...analysis.missing!.map(
+                                      (item) => KeywordBadge(
+                                        keyword: item,
+                                        color: Colors.red.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ),
                         ],
                       );
                     }),
@@ -435,18 +435,17 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _isReAnalyzing ? null : _analyzeUserResume,
         backgroundColor: AppColors.secondary,
-        child: !_isReAnalyzing ? Icon(LucideIcons.rotateCcw, color: Colors.white,) : SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(
-            color: Colors.white,
-            strokeWidth: 2,
-          ),
-        ),
+        child: !_isReAnalyzing
+            ? Icon(LucideIcons.rotateCcw, color: Colors.white)
+            : SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              ),
       ),
     );
   }
 }
-
-
-

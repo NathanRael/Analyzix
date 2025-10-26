@@ -20,7 +20,7 @@ The app is developed with Flutter and Firebase, ensuring a smooth, cross-platfor
 - [x] **ATS Compatibility Score**: See how well your resume is optimized for automated screening
   systems.
 - [x] **Analysis History**: All reports are saved, allowing you to track improvements over time.
-- [ ] **Analysis Token Limits**: Limit daily analyses per user to prevent spam.
+- [x] **Analysis Token Limits**: Limit daily analyses per user to prevent spam.
 
 ## 🛠️ Technology Stack
 

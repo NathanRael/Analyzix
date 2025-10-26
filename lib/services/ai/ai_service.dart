@@ -1,9 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:hire_iq/models/analysis_report.dart' show AnalysisReport;
+import 'package:hire_iq/providers/user_usage_provider.dart';
 import 'package:hire_iq/services/ai/chat_models/groq_chat_model.dart';
-import 'package:hire_iq/services/ai/chat_models/ollama_chat_model.dart';
+import 'package:hire_iq/services/user_usage_service.dart';
 import 'package:langchain/langchain.dart';
 import 'package:langchain_openai/langchain_openai.dart';
 
@@ -67,6 +71,8 @@ final outputRequirement = '''
 ''';
 
 class AiService {
+  final _userUsageService = UserUsageService();
+
   ChatOpenAI initChatModel() {
     final model = GroqChatModel();
     // final model = OllamaChatModel();
@@ -83,8 +89,14 @@ class AiService {
     required String resumeText,
     required String jobTitle,
     required String jobDescription,
+    required String userId,
     String? lang = 'french',
+    required WidgetRef ref,
   }) async {
+    final usage = await ref.read(userUsageProvider.future);
+    debugPrint("User usage: ${usage.toMap()}");
+    handleDailyLimitReached(usage);
+
     final llm = initChatModel();
     final systemPrompt =
         '''
@@ -112,9 +124,17 @@ $outputFormat
 ''';
 
     try {
+      final userRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(userId);
+
+
       final response = await llm.invoke(PromptValue.string(systemPrompt));
       final content = jsonDecode(response.output.content);
       final formatedResponse = AnalysisReport.fromMap(content);
+
+      await _userUsageService.incrementAnalyses(userRef);
+
       return formatedResponse;
     } catch (e) {
       debugPrint("Error while analyzing resume : $e");

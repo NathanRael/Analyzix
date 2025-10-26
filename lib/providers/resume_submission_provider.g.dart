@@ -7,7 +7,7 @@ part of 'resume_submission_provider.dart';
 // **************************************************************************
 
 String _$userResumeSubmissionsHash() =>
-    r'bb510984961350cd9c6bb8cc0afc84d55e2d67cb';
+    r'fb51d7c1d229a7dea862aa0ee125f24ee265cac9';
 
 /// See also [userResumeSubmissions].
 @ProviderFor(userResumeSubmissions)
@@ -27,7 +27,7 @@ final userResumeSubmissionsProvider =
 typedef UserResumeSubmissionsRef =
     AutoDisposeFutureProviderRef<List<ResumeSubmission>>;
 String _$userResumeSubmissionHash() =>
-    r'a864436c18e635f0a88f81df2cbc4cf9cf4a3af1';
+    r'f0e1ed9801a2356ce0a8d251b64e4c3f968d9afd';
 
 /// Copied from Dart SDK
 class _SystemHash {
