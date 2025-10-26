@@ -16,6 +16,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   static const String logo = "assets/icons/logo.svg";
   static const String googleLogo = "assets/icons/google_logo.svg";
   final _authService = AuthService();
+  bool _isLoading = false;
+  bool _isGoogleLoading = false; // Added for Google sign-in loading state
 
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -32,15 +34,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  void _handleGoogleSignIn() async {
+    setState(() {
+      _isGoogleLoading = true;
+    });
+    final result = await _authService.signInWithGoogle();
+    if (result != null) {
+      context.go("/analysis");
+    }
+    setState(() {
+      _isGoogleLoading = false;
+    });
+  }
+
+  void _handleRegister() async { // Made async to await the service call
+    setState(() {
+      _isLoading = true;
+    });
     if (_formKey.currentState!.validate()) {
-      _authService.registerWithEmailPassword(
+      await _authService.registerWithEmailPassword( // Await the service call
         _emailController.text,
         _passwordController.text,
         _nameController.text,
       );
       context.go("/login");
     }
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   void _handleBackToLogin() {
@@ -203,8 +224,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           width: double.infinity,
                           height: 48,
                           child: FilledButton(
-                            onPressed: _handleRegister,
-                            child: Text("Register"),
+                            onPressed: _isLoading ? null : _handleRegister, // Disable when loading
+                            child: _isLoading // Show loading indicator when loading
+                                ? const CircularProgressIndicator(
+                                    color: Colors.white,
+                                  )
+                                : const Text("Register"),
                           ),
                         ),
                       ],
@@ -223,7 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         height: 48,
                         width: double.infinity,
                         child: OutlinedButton(
-                          onPressed: () {},
+                          onPressed: _isGoogleLoading ? null : _handleGoogleSignIn,
                           style: ButtonStyle(
                             side: MaterialStatePropertyAll(
                               BorderSide(
@@ -236,20 +261,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SvgPicture.asset(googleLogo, width: 24, height: 24),
-                              SizedBox(width: 12),
-                              Text(
-                                "Google",
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 16,
+                          child: _isGoogleLoading
+                              ? const CircularProgressIndicator()
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SvgPicture.asset(googleLogo, width: 24, height: 24),
+                                    SizedBox(width: 12),
+                                    Text(
+                                      "Google",
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     ],
