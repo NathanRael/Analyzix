@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:hire_iq/models/analysis_report.dart' show AnalysisReport;
 import 'package:hire_iq/services/ai/chat_models/groq_chat_model.dart';
+import 'package:hire_iq/services/ai/chat_models/ollama_chat_model.dart';
 import 'package:langchain/langchain.dart';
 import 'package:langchain_openai/langchain_openai.dart';
 
@@ -67,8 +68,8 @@ final outputRequirement = '''
 
 class AiService {
   ChatOpenAI initChatModel() {
-    final model = GroqChatModel();
-    // final model = OllamaChatModel().chatInstance;
+    // final model = GroqChatModel();
+    final model = OllamaChatModel();
     return model.chatInstance;
   }
 

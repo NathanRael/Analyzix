@@ -10,7 +10,7 @@ class OllamaChatModel implements ChatModel {
     : chatInstance = ChatOpenAI(
         apiKey: aiConfig.apiKey.ollama,
         baseUrl: aiConfig.baseUrl.ollama,
-        defaultOptions: ChatOpenAIOptions(temperature: 0.5),
+        defaultOptions: ChatOpenAIOptions(temperature: 0.5, model: "llama3.2"),
       );
 
   @override

@@ -2,29 +2,34 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/models/resume_submission.dart';
+import 'package:hire_iq/providers/resume_submission_provider.dart';
+import 'package:hire_iq/services/ai/ai_service.dart';
 import 'package:hire_iq/services/resume_analysis_service.dart';
-import 'package:hire_iq/services/resume_extractor_service.dart';
+import 'package:hire_iq/services/resume_extractor_service.dart' show ResumeExtractorService;
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-class AnalysisScreen extends StatefulWidget {
+class AnalysisScreen extends ConsumerStatefulWidget {
   const AnalysisScreen({super.key});
 
   @override
-  State<AnalysisScreen> createState() => _AnalysisScreenState();
+  ConsumerState<AnalysisScreen> createState() => _AnalysisScreenState();
 }
 
-class _AnalysisScreenState extends State<AnalysisScreen> {
+class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
+  late var _formKey = GlobalKey<FormState>();
   final _fireStore = FirebaseFirestore.instance;
-  final _formKey = GlobalKey<FormState>();
-  final _jobTitleController = TextEditingController();
-  final _jobDescController = TextEditingController();
+  late TextEditingController _jobTitleController;
+  late TextEditingController _jobDescController;
   final activeUser = FirebaseAuth.instance.currentUser;
+
   PlatformFile? resumeFile;
   bool _isAnalyzing = false;
   String? fileError;
@@ -32,6 +37,8 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   @override
   void initState() {
     super.initState();
+    _jobTitleController = TextEditingController();
+    _jobDescController = TextEditingController();
   }
 
   @override
@@ -61,14 +68,21 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   }
 
   void _clearForm() {
-    _jobDescController.clear();
-    _jobTitleController.clear();
-    if (_formKey.currentState != null) {
-      _formKey.currentState!.reset();
-    }
+    _jobTitleController = TextEditingController();
+    _jobDescController = TextEditingController();
+    _formKey = GlobalKey<FormState>();
+
     setState(() {
       resumeFile = null;
       fileError = null;
+    });
+
+    FocusScope.of(context).unfocus();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint(
+          "After clear - Job desc: ${_jobDescController.text}, Job title: ${_jobTitleController.text}"
+      );
     });
   }
 
@@ -93,8 +107,28 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
         final re = ResumeExtractorService();
         final extractedText = await re.extractText(resumeFile!);
 
-        final resumeAnalysisService = ResumeAnalysisService();
+        if (extractedText == null) {
+          Fluttertoast.showToast(
+            msg:
+                "Unable to analyze resume :  can't extract text from the resume",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            timeInSecForIosWeb: 1,
+            backgroundColor: Colors.red,
+            textColor: Colors.white,
+            fontSize: 16.0,
+          );
+          return;
+        }
 
+        final aiService = AiService();
+        final analysisReport = await aiService.provideResumeAnalysisReport(
+          resumeText: extractedText,
+          jobTitle: _jobTitleController.text,
+          jobDescription: _jobDescController.text,
+        );
+
+        final resumeAnalysisService = ResumeAnalysisService();
         final docRef = _fireStore.collection("resumeSubmissions").doc();
         final id = docRef.id;
 
@@ -104,11 +138,26 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           jobTitle: _jobTitleController.text,
           jobDescription: _jobDescController.text,
           resumeText: extractedText,
+          analysisReport: analysisReport,
           createdAt: DateTime.now(),
         );
+
         await resumeAnalysisService.insertResumeSubmission(resumeSubmission);
-        context.go("/analysis/$id");
         _clearForm();
+        setState(() {});
+        await Future.delayed(Duration(milliseconds: 100));
+        ref.invalidate(userResumeSubmissionsProvider);
+        context.push("/analysis/$id");
+      } catch (e) {
+        Fluttertoast.showToast(
+          msg: "Error while analyzing resume : $e",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
       } finally {
         setState(() {
           _isAnalyzing = false;
@@ -126,34 +175,25 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       "AI Engineer",
     ];
     return TypeAheadField<String>(
-      itemBuilder: (context, String suggestion) {
-        return ListTile(title: Text(suggestion));
-      },
-      onSelected: (String suggestion) {
-        _jobTitleController.text = suggestion;
-      },
       controller: _jobTitleController,
+      itemBuilder: (context, suggestion) => ListTile(title: Text(suggestion)),
+      onSelected: (suggestion) {
+        _jobTitleController.text = suggestion;
+        setState(() {}); // Ensure UI updates after selection
+      },
       suggestionsCallback: (pattern) {
         return suggestions
-            .where(
-              (suggestion) =>
-                  suggestion.toLowerCase().contains(pattern.toLowerCase()),
-            )
+            .where((s) => s.toLowerCase().contains(pattern.toLowerCase()))
             .toList();
       },
       builder: (context, controller, focusNode) => TextFormField(
-        controller: controller,
+        controller: _jobTitleController,
         focusNode: focusNode,
-        autofocus: false,
-        decoration: InputDecoration(
-          hintText: "Which job do you want to apply for ?",
+        decoration: const InputDecoration(
+          hintText: "Which job do you want to apply for?",
         ),
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return 'Please enter a job title';
-          }
-          return null;
-        },
+        validator: (value) =>
+        value == null || value.isEmpty ? 'Please enter a job title' : null,
       ),
     );
   }

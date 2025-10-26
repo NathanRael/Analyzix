@@ -123,11 +123,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   // The ListView.builder now has a constrained height and will render correctly.
                   return ListView.builder(
                     padding: const EdgeInsets.only(top: 8),
-                    itemCount: 4,
-                    // itemCount: submissions.length,
+                    itemCount: submissions.length,
                     itemBuilder: (context, index) {
-                      final submission = submissions[0];
-                      // final submission = submissions[index];
+                      final submission = submissions[index];
                       return ResumeAnalysisCard(
                         submission: submission,
                         // FIX: Re-added navigation to the detail page
