@@ -30,6 +30,11 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   String? fileError;
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _jobTitleController.dispose();
     _jobDescController.dispose();

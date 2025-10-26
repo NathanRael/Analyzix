@@ -8,11 +8,13 @@ import 'package:hire_iq/screens/analysis/analysis_screen.dart';
 import 'package:hire_iq/screens/auth/login_screen.dart';
 import 'package:hire_iq/screens/auth/register_screen.dart';
 import 'package:hire_iq/screens/history/history_screen.dart';
+import 'package:hire_iq/screens/offline_screen.dart';
 import 'package:hire_iq/screens/profile/profile_screen.dart';
+import 'package:hire_iq/utils/route_persistence_observer.dart';
 
 final _auth = FirebaseAuth.instance;
 
-final GoRouter appRouter = GoRouter(
+final route = GoRouter(
   initialLocation: '/login',
   refreshListenable: GoRouterRefreshStream(_auth.authStateChanges()),
   routes: <GoRoute>[
@@ -37,11 +39,15 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/analysis/:resumeSubmissionId',
       builder: (BuildContext context, GoRouterState state) =>
-          AnalysisResultScreen(
-            resumeSubmissionId: state.pathParameters["resumeSubmissionId"]!,
+          // AnalysisResultScreen(resumeSubmissionId: "j0ccqTunN8LuUjJo65n2"),
+      AnalysisResultScreen(
+            resumeSubmissionId: state.pathParameters["resumeSubmissionId"]!.trim(),
           ),
     ),
-
+    GoRoute(
+      path: '/offline',
+      builder: (context, state) => const OfflineScreen(),
+    ),
     GoRoute(
       path: '/history',
       name: 'history',
@@ -55,13 +61,17 @@ final GoRouter appRouter = GoRouter(
           const ProfileScreen(),
     ),
   ],
-  redirect: (context, state) {
+  redirect: (context, state) async {
+    /*final goingOffline = !hasConnection;
+      final viewingOfflinePage = state.matchedLocation == '/offline';
+
+      if (goingOffline && !viewingOfflinePage) return '/offline';*/
+
     final user = _auth.currentUser;
     final inPublicRoute = [
       "/login",
       "/register",
     ].contains(state.matchedLocation);
-    final loggingIn = state.matchedLocation == '/login';
 
     if (user == null) {
       return inPublicRoute ? null : "/login";
