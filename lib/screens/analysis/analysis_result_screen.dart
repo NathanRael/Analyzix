@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
 import 'package:hire_iq/services/resume_submission_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
+import 'package:hire_iq/widgets/analysis_result/feedback_header.dart';
+import 'package:hire_iq/widgets/analysis_result/feedback_list_item.dart';
 import 'package:hire_iq/widgets/score_indicator.dart';
+import 'package:hire_iq/widgets/shared/keyword_badge.dart' show KeywordBadge;
 import 'package:iconsax_flutter/iconsax_flutter.dart' show Iconsax;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -23,6 +27,7 @@ class AnalysisResultScreen extends ConsumerStatefulWidget {
 class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
   final _aiService = AiService();
   final _resumeSubmissionService = ResumeSubmissionService();
+  bool _isReAnalyzing = false;
 
   AsyncValue<ResumeSubmission> _getUserResumeSubmission() {
     final resumeSubmissionId = widget.resumeSubmissionId;
@@ -30,25 +35,49 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
   }
 
   void _analyzeUserResume() async {
-    final userResumeSubmission = _getUserResumeSubmission().value;
-    if (userResumeSubmission == null) return;
+    try {
+      setState(() {
+        _isReAnalyzing = true;
+      });
+      final userResumeSubmission = _getUserResumeSubmission().value;
+      if (userResumeSubmission == null) return;
 
-    if (userResumeSubmission.analysisReport != null) {
+/*    if (userResumeSubmission.analysisReport != null) {
       debugPrint("Analysis report already exists.");
       return;
+    }*/
+
+      final analysisReport = await _aiService.provideResumeAnalysisReport(
+        resumeText: userResumeSubmission.resumeText!,
+        jobTitle: userResumeSubmission.jobTitle,
+        jobDescription: userResumeSubmission.jobDescription,
+      );
+
+
+      debugPrint("Analysis report : ${analysisReport.matchSummary}");
+
+      _resumeSubmissionService.updateResumeSubmissionAnalysisReport(
+        userResumeSubmission.id,
+        analysisReport,
+      );
+      ref.invalidate(userResumeSubmissionProvider);
+    } catch (e) {
+      Fluttertoast.showToast(
+        msg: "Error while re-analyzing resume : $e",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } finally {
+      setState(() {
+        _isReAnalyzing = false;
+      });
     }
 
-    final analysisReport = await _aiService.provideResumeAnalysisReport(
-      resumeText: userResumeSubmission.resumeText!,
-      jobTitle: userResumeSubmission.jobTitle,
-      jobDescription: userResumeSubmission.jobDescription,
-    );
 
-    _resumeSubmissionService.updateResumeSubmissionAnalysisReport(
-      userResumeSubmission.id,
-      analysisReport,
-    );
-    ref.invalidate(userResumeSubmissionsProvider);
   }
 
   String _formatSectionTitle(String key) {
@@ -385,13 +414,16 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
                 );
               },
               loading: () {
-                return Center(
-                  child: SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primary,
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  child: Center(
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                 );
@@ -401,86 +433,21 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _analyzeUserResume,
-        child: Icon(LucideIcons.rotateCcw),
-      ),
-    );
-  }
-}
+        onPressed: _isReAnalyzing ? null : _analyzeUserResume,
+        backgroundColor: AppColors.secondary,
+        child: !_isReAnalyzing ? Icon(LucideIcons.rotateCcw, color: Colors.white,) : SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(
+            color: Colors.white,
+            strokeWidth: 2,
 
-class FeedbackListItem extends StatelessWidget {
-  final String item;
-  final bool? isPositive;
-
-  const FeedbackListItem({
-    super.key,
-    required this.item,
-    this.isPositive = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      horizontalTitleGap: 2,
-      contentPadding: EdgeInsets.fromLTRB(12, 0, 0, 0),
-      leading: Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: isPositive! ? AppColors.primary : Colors.red,
-          borderRadius: BorderRadius.circular(20),
+          ),
         ),
       ),
-      title: Text(item, style: TextStyle(fontSize: 15)),
     );
   }
 }
 
-class FeedbackHeader extends StatelessWidget {
-  final int score;
-  final String title;
 
-  const FeedbackHeader({super.key, required this.score, required this.title});
 
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 8,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // Icon(LucideIcons.sparkles, size: 20,),
-        Text(
-          title,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        ),
-        ScoreIndicator(score: score, size: 54),
-      ],
-    );
-  }
-}
-
-class KeywordBadge extends StatelessWidget {
-  final String keyword;
-  final Color color;
-
-  const KeywordBadge({required this.keyword, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      label: Text(keyword),
-      backgroundColor: color.withOpacity(0.15),
-      labelStyle: TextStyle(
-        color: color,
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-      ),
-      padding: EdgeInsets.all(2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.transparent),
-      ),
-    );
-  }
-}

@@ -177,7 +177,8 @@ final Map<String, dynamic> _rawAiConfig = {
   // --- Base URLs ---
   "baseUrl": const {
     "groq": 'https://api.groq.com/openai/v1',
-    "ollama": 'http://localhost:11434/v1',
+    "ollama": 'http://10.0.2.2:11434/v1',
+    // "ollama": 'http://localhost:11434/v1',
   },
 
   // --- Model Names (Compile-time constants from Groq's new list) ---
