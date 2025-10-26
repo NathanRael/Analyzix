@@ -12,7 +12,20 @@
           "package_name": "com.example.hire_iq"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "70915927229-8tdb2gkjdp6shrfu9bvk02kpjoe2obbb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.hire_iq",
+            "certificate_hash": "30ee14b8678252f1e8b856cc5e725843389fe6e9"
+          }
+        },
+        {
+          "client_id": "70915927229-enqcv1tjjiks09fqogi70b7s02qondkc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBMnsxqtZs107ufQO-w38fZgeRBbyIQ7xM"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "70915927229-enqcv1tjjiks09fqogi70b7s02qondkc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "70915927229-99d906cp9ltg1mibaj6aid27rk0a3aoq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.hireIq"
+              }
+            }
+          ]
         }
       }
     }

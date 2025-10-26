@@ -38,6 +38,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _handleForgotPassword() {}
 
+
+  void _handleGoogleSignIn() async {
+    final result = await _authService.signInWithGoogle();
+    if (result != null) {
+      context.go("/analysis");
+    }
+  }
+
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       final hasConnection = await _connectionService.hasInternetConnection();
@@ -246,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 48,
                         width: double.infinity,
                         child: OutlinedButton(
-                          onPressed: _isLoading ? null : () {},
+                          onPressed: _isLoading ? null : _handleGoogleSignIn,
                           style: ButtonStyle(
                             side: WidgetStatePropertyAll(
                               BorderSide(
