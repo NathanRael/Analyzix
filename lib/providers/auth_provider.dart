@@ -1,5 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:hire_iq/models/user.dart';
 import 'package:hire_iq/providers/service_provider.dart'
     show authServiceProvider;
 import 'package:riverpod_annotation/riverpod_annotation.dart';

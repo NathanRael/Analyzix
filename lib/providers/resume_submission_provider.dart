@@ -12,7 +12,7 @@ Future<List<ResumeSubmission>> userResumeSubmissions(Ref ref) async {
   if (activeUser == null) {
     return Future.value([]);
   }
-  final userId = activeUser.uid;
+  final userId = activeUser.id;
   return ref
       .watch(resumeSubmissionServiceProvider)
       .getUserResumeSubmissions(userId);
@@ -27,7 +27,7 @@ Future<ResumeSubmission> userResumeSubmission(
   if (activeUser == null) {
     return Future.value(ResumeSubmission.fromJson({}));
   }
-  final userId = activeUser.uid;
+  final userId = activeUser.id;
   return ref
       .watch(resumeSubmissionServiceProvider)
       .getUserResumeSubmission(userId, resumeSubmissionId);

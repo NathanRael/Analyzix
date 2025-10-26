@@ -8,9 +8,12 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
+import 'package:hire_iq/providers/user_usage_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
-import 'package:hire_iq/services/resume_analysis_service.dart';
-import 'package:hire_iq/services/resume_extractor_service.dart' show ResumeExtractorService;
+import 'package:hire_iq/services/resume_extractor_service.dart'
+    show ResumeExtractorService;
+import 'package:hire_iq/services/resume_submission_service.dart';
+import 'package:hire_iq/services/user_usage_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
@@ -81,7 +84,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint(
-          "After clear - Job desc: ${_jobDescController.text}, Job title: ${_jobTitleController.text}"
+        "After clear - Job desc: ${_jobDescController.text}, Job title: ${_jobTitleController.text}",
       );
     });
   }
@@ -92,7 +95,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         fileError = "Please select a file";
       });
     }
-
+    handleDailyLimitReached(ref.watch(userUsageProvider).value!);
     if (_formKey.currentState!.validate() && resumeFile != null) {
       try {
         setState(() {
@@ -126,9 +129,11 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           resumeText: extractedText,
           jobTitle: _jobTitleController.text,
           jobDescription: _jobDescController.text,
+          userId: activeUser!.uid,
+          ref: ref
         );
 
-        final resumeAnalysisService = ResumeAnalysisService();
+        final resumeAnalysisService = ResumeSubmissionService();
         final docRef = _fireStore.collection("resumeSubmissions").doc();
         final id = docRef.id;
 
@@ -193,7 +198,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           hintText: "Which job do you want to apply for?",
         ),
         validator: (value) =>
-        value == null || value.isEmpty ? 'Please enter a job title' : null,
+            value == null || value.isEmpty ? 'Please enter a job title' : null,
       ),
     );
   }
@@ -295,7 +300,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                           controller: _jobDescController,
                           keyboardType: TextInputType.multiline,
                           minLines: 3,
-                          maxLines: null,
+                          maxLines: 15,
                           decoration: InputDecoration(
                             hintText: "Paste the job description here",
                           ),

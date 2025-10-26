@@ -74,8 +74,13 @@ class AuthService {
     }
   }
 
-  Future<User?> getActiveUser() async {
-    return _auth.currentUser;
+  Future<UserMap.User?> getActiveUser() async {
+    final user = _auth.currentUser;
+    final docSnapshot = await _firestore
+        .collection("users")
+        .doc(user!.uid)
+        .get();
+    return UserMap.User.fromSnapshot(docSnapshot);
   }
 
   Future<void> signOut() async {
