@@ -150,7 +150,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       appBar: AppBar(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.start,
-          // Spacing was removed in previous iteration. Re-adding with SizedBox
           children: [
             Container(
               margin: EdgeInsets.only(left: 12),
