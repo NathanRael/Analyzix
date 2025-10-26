@@ -441,7 +441,6 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
           child: CircularProgressIndicator(
             color: Colors.white,
             strokeWidth: 2,
-
           ),
         ),
       ),
