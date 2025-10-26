@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hire_iq/models/resume_submission.dart' show ResumeSubmission;
 import 'package:hire_iq/utils/app_theme.dart' show AppColors;
+import 'package:hire_iq/widgets/score_indicator.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -14,48 +15,6 @@ class ResumeAnalysisCard extends StatelessWidget {
     required this.onTap,
   });
 
-  Widget _buildScoreIndicator(BuildContext context) {
-    final int? score = submission.analysisReport?.overallScore;
-    final Color indicatorColor;
-    final Color textColor;
-
-    if (score == null) {
-      return const SizedBox.shrink();
-    }
-
-    if (score >= 80) {
-      indicatorColor = AppColors.primary.withOpacity(0.1);
-      // indicatorColor = Colors.green.shade50;
-      textColor = AppColors.primary;
-      // textColor = Colors.green.shade800;
-    } else if (score >= 60) {
-      indicatorColor = Colors.orange.shade50;
-      textColor = Colors.orange.shade800;
-    } else {
-      indicatorColor = Colors.red.shade50;
-      textColor = Colors.red.shade800;
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        // color: indicatorColor,
-        borderRadius: BorderRadius.circular(50),
-        border: Border.all(color: textColor),
-      ),
-      width: 60,
-      height: 60,
-      child: Center(
-        child: Text(
-          '$score%',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: textColor,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +51,7 @@ class ResumeAnalysisCard extends StatelessWidget {
                 Positioned(
                   bottom: 4,
                   right: 4,
-                  child: _buildScoreIndicator(context),
+                  child: ScoreIndicator(score: submission.analysisReport?.overallScore, withWhiteBg: true,),
                 ),
               ],
             ),
