@@ -68,8 +68,8 @@ final outputRequirement = '''
 
 class AiService {
   ChatOpenAI initChatModel() {
-    // final model = GroqChatModel();
-    final model = OllamaChatModel();
+    final model = GroqChatModel();
+    // final model = OllamaChatModel();
     return model.chatInstance;
   }
 
