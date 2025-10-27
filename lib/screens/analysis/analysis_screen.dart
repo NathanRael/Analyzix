@@ -40,6 +40,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   PlatformFile? resumeFile;
   bool _isAnalyzing = false;
   String? fileError;
+  String _selectedLanguage = 'English'; // Added for language selection
 
   @override
   void initState() {
@@ -82,6 +83,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
     setState(() {
       resumeFile = null;
       fileError = null;
+      _selectedLanguage = 'English';
     });
 
     FocusScope.of(context).unfocus();
@@ -128,6 +130,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           jobDescription: _jobDescController.text,
           userId: activeUser!.uid,
           ref: ref,
+          lang: _selectedLanguage,
         );
 
         final resumeAnalysisService = ResumeSubmissionService();
@@ -291,7 +294,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                     SizedBox(height: 32),
 
                     Container(
-                      color: Colors.black.withValues(alpha: 0.1),
+                      color: Colors.black.withOpacity(0.1),
                       height: 1.0,
                     ),
                     SizedBox(height: 32),
@@ -370,6 +373,14 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         decoration: const InputDecoration(
           hintText: "Which job do you want to apply for?",
         ),
+        onChanged: (value) {
+          final exists = suggestions.any(
+            (s) => s.toLowerCase() == value.toLowerCase(),
+          );
+          if (!exists) {
+            _jobTitleController.text = value;
+          }
+        },
         validator: (value) =>
             value == null || value.isEmpty ? 'Please enter a job title' : null,
       ),
@@ -391,7 +402,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                 gradient: LinearGradient(
                   colors: [
                     AppColors.primary,
-                    AppColors.primary.withValues(alpha: 0.6),
+                    AppColors.primary.withOpacity(0.6),
                   ],
                   begin: Alignment.bottomLeft,
                   end: Alignment.topRight,
@@ -424,10 +435,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         elevation: 1,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(12),
-          child: Container(
-            color: Colors.black.withValues(alpha: 0.1),
-            height: 1.0,
-          ),
+          child: Container(color: Colors.black.withOpacity(0.1), height: 1.0),
         ),
       ),
       bottomNavigationBar: AppBottomNavigation(),
@@ -505,6 +513,45 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                             }
                             return null;
                           },
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          "Analysis Output Language",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        DropdownButtonFormField<String>(
+                          value: _selectedLanguage,
+                          decoration: const InputDecoration(
+                            hintText: "Select output language",
+                          ),
+                          items:
+                              <String>[
+                                'English',
+                                'French',
+                                'Spanish',
+                                'German',
+                              ].map<DropdownMenuItem<String>>((String value) {
+                                return DropdownMenuItem<String>(
+                                  value: value,
+                                  child: Text(value),
+                                );
+                              }).toList(),
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              _selectedLanguage = newValue!;
+                            });
+                          },
+                          validator: (value) => value == null || value.isEmpty
+                              ? 'Please select a language'
+                              : null,
                         ),
                       ],
                     ),
