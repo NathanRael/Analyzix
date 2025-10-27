@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hire_iq/constants/job_title.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
@@ -348,13 +349,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   }
 
   Widget _jobTitleBuilder() {
-    final List<String> suggestions = [
-      "Software Engineer",
-      "Frontend developer",
-      "Backend developer",
-      "Data Scientist",
-      "AI Engineer",
-    ];
+    final List<String> suggestions = popularJobTitles;
     return TypeAheadField<String>(
       controller: _jobTitleController,
       itemBuilder: (context, suggestion) => ListTile(title: Text(suggestion)),
@@ -367,6 +362,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
             .where((s) => s.toLowerCase().contains(pattern.toLowerCase()))
             .toList();
       },
+      hideOnUnfocus: true,
       builder: (context, controller, focusNode) => TextFormField(
         controller: _jobTitleController,
         focusNode: focusNode,
@@ -375,17 +371,21 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         ),
         onChanged: (value) {
           final exists = suggestions.any(
-            (s) => s.toLowerCase() == value.toLowerCase(),
+                (s) => s.toLowerCase() == value.toLowerCase(),
           );
           if (!exists) {
             _jobTitleController.text = value;
           }
         },
         validator: (value) =>
-            value == null || value.isEmpty ? 'Please enter a job title' : null,
+        value == null || value.isEmpty ? 'Please enter a job title' : null,
+        onTapOutside: (event) {
+          focusNode.unfocus();
+        },
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

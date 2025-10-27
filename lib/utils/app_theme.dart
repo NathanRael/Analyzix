@@ -19,7 +19,7 @@ class AppTheme {
 
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: GoTransitions.fadeUpwards,
+        TargetPlatform.android: GoTransitions.fade,
         TargetPlatform.iOS: GoTransitions.cupertino,
         TargetPlatform.macOS: GoTransitions.cupertino,
       },

@@ -5,6 +5,7 @@ import 'package:fluttertoast/fluttertoast.dart' show Fluttertoast, Toast, ToastG
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/services/auth_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
+import 'package:hire_iq/widgets/app_footer_credit.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../services/connection_service.dart' show ConnectionService;
@@ -318,6 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
+                  AppFooterCredit(),
                 ],
               ),
             ),
