@@ -16,22 +16,27 @@ class _AppFooterCreditState extends State<AppFooterCredit> {
     final cs = ConfigService();
     cs.init();
     final url = cs.ownerAccountLink;
-    return GestureDetector(
-      onTap: () {
-        launchUrl(Uri.parse(url));
-      },
-      child: const Padding(
-        padding: EdgeInsets.only(bottom: 24.0, top: 16.0),
-        child: Text(
-          'Created by Natanaël RALAIVOAVY',
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.secondary,
-            decoration: TextDecoration.underline,
-            fontWeight: FontWeight.w500,
+    return Center(
+      child: InkWell(
+        onTap: () {
+          launchUrl(Uri.parse(url));
+        },
+        borderRadius: BorderRadius.circular(8),
+        splashColor: Colors.blue.withOpacity(0.2),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
+          child: Text(
+            'Created by Natanaël RALAIVOAVY',
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.secondary,
+              decoration: TextDecoration.underline,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ),
     );
   }
+
 }
