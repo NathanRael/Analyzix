@@ -61,6 +61,7 @@ class UserUsageService {
 
 
 void handleDailyLimitReached(UserUsage userUsage)  {
+  debugPrint("User usage ${userUsage.toMap()}");
   final hasReachedDailyLimit = userUsage.analysesCount >= userUsage.dailyLimit;
   if (hasReachedDailyLimit) {
     Fluttertoast.showToast(

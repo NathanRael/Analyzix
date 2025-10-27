@@ -39,14 +39,9 @@ final route = GoRouter(
     GoRoute(
       path: '/analysis/:resumeSubmissionId',
       builder: (BuildContext context, GoRouterState state) =>
-          // AnalysisResultScreen(resumeSubmissionId: "j0ccqTunN8LuUjJo65n2"),
       AnalysisResultScreen(
             resumeSubmissionId: state.pathParameters["resumeSubmissionId"]!.trim(),
           ),
-    ),
-    GoRoute(
-      path: '/offline',
-      builder: (context, state) => const OfflineScreen(),
     ),
     GoRoute(
       path: '/history',
@@ -59,6 +54,10 @@ final route = GoRouter(
       name: 'profile',
       builder: (BuildContext context, GoRouterState state) =>
           const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/offline',
+      builder: (context, state) => const OfflineScreen(),
     ),
   ],
   redirect: (context, state) async {

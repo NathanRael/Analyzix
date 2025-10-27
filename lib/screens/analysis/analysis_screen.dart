@@ -1,23 +1,26 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
-import 'package:hire_iq/providers/user_usage_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
 import 'package:hire_iq/services/resume_extractor_service.dart'
     show ResumeExtractorService;
 import 'package:hire_iq/services/resume_submission_service.dart';
-import 'package:hire_iq/services/user_usage_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 class AnalysisScreen extends ConsumerStatefulWidget {
   const AnalysisScreen({super.key});
@@ -29,8 +32,8 @@ class AnalysisScreen extends ConsumerStatefulWidget {
 class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   late var _formKey = GlobalKey<FormState>();
   final _fireStore = FirebaseFirestore.instance;
-  late TextEditingController _jobTitleController;
-  late TextEditingController _jobDescController;
+  late TextEditingController _jobTitleController = TextEditingController();
+  late TextEditingController _jobDescController = TextEditingController();
   final activeUser = FirebaseAuth.instance.currentUser;
 
   PlatformFile? resumeFile;
@@ -95,7 +98,6 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         fileError = "Please select a file";
       });
     }
-    handleDailyLimitReached(ref.watch(userUsageProvider).value!);
     if (_formKey.currentState!.validate() && resumeFile != null) {
       try {
         setState(() {
@@ -130,7 +132,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           jobTitle: _jobTitleController.text,
           jobDescription: _jobDescController.text,
           userId: activeUser!.uid,
-          ref: ref
+          ref: ref,
         );
 
         final resumeAnalysisService = ResumeSubmissionService();
@@ -169,6 +171,121 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         });
       }
     }
+  }
+
+  Future<void> _openLinkedInJobs() async {
+    final String url =
+        'https://www.linkedin.com/jobs/search/?keywords=${Uri.encodeComponent(_jobTitleController.text)}';
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      throw Exception('Could not launch $url');
+    }
+  }
+
+  Future<void> _openIndeedJobs() async {
+    final String url =
+        'https://www.indeed.com/jobs?q=${Uri.encodeComponent(_jobTitleController.text)}';
+    final Uri uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      throw Exception('Could not launch $url');
+    }
+  }
+
+  void _handleGenerateJobDescription() {}
+
+  Future _showModal() {
+    return showModalBottomSheet(
+      backgroundColor: Colors.white,
+      context: context,
+      builder: (context) => SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+          child: Column(
+            children: [
+              Text(
+                "Find job description",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Find and paste job description from popular job sites',
+                style: TextStyle(fontWeight: FontWeight.w500),
+              ),
+              SizedBox(height: 32),
+              Wrap(
+                spacing: 24,
+                children: [
+                  GestureDetector(
+                    onTap: _openLinkedInJobs,
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Center(
+                        child: SvgPicture.asset(
+                          'assets/icons/linkedin-logo.svg',
+                          width: 32,
+                          height: 32,
+                        ),
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: _openIndeedJobs,
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Center(
+                        child: SvgPicture.asset(
+                          'assets/icons/Indeed_logo.svg',
+                          width: 32,
+                          height: 32,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 32),
+
+              Container(
+                color: Colors.black.withValues(alpha: 0.1),
+                height: 1.0,
+              ),
+              SizedBox(height: 32),
+              Text(
+                "Want to test ?",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                "Generate job description with AI",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              ),
+              SizedBox(height: 16),
+              FilledButton(
+                onPressed: _handleGenerateJobDescription,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 12,
+                  children: [Icon(LucideIcons.sparkles), Text("Generate")],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _jobTitleBuilder() {
@@ -289,12 +406,32 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                       spacing: 4,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "Job description",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Job Description",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            if (_jobTitleController.text.isNotEmpty) ...[
+                              RichText(
+                                text: TextSpan(
+                                  text: 'Find job ads online',
+                                  style: TextStyle(
+                                    color: Colors.blue,
+                                    decoration: TextDecoration.underline,
+                                    fontSize: 14,
+                                  ),
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = _showModal,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         TextFormField(
                           controller: _jobDescController,
@@ -302,7 +439,8 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                           minLines: 3,
                           maxLines: 15,
                           decoration: InputDecoration(
-                            hintText: "Paste the job description here",
+                            hintText:
+                                "Paste the exact job description from the job post (e.g., LinkedIn).",
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
