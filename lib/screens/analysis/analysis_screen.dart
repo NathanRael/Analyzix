@@ -14,13 +14,15 @@ import 'package:hire_iq/services/ai/ai_service.dart';
 import 'package:hire_iq/services/resume_extractor_service.dart'
     show ResumeExtractorService;
 import 'package:hire_iq/services/resume_submission_service.dart';
+import 'package:hire_iq/services/user_usage_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
 import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:url_launcher/url_launcher_string.dart';
+
+final isGeneratingJobDescProvider = StateProvider<bool>((ref) => false);
 
 class AnalysisScreen extends ConsumerStatefulWidget {
   const AnalysisScreen({super.key});
@@ -35,7 +37,6 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   late TextEditingController _jobTitleController = TextEditingController();
   late TextEditingController _jobDescController = TextEditingController();
   final activeUser = FirebaseAuth.instance.currentUser;
-
   PlatformFile? resumeFile;
   bool _isAnalyzing = false;
   String? fileError;
@@ -103,12 +104,6 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         setState(() {
           _isAnalyzing = true;
         });
-        debugPrint(
-          "Job title: ${_jobTitleController.text}\n"
-          "Job description: ${_jobDescController.text}\n"
-          "Resume: ${resumeFile?.name}",
-        );
-
         final re = ResumeExtractorService();
         final extractedText = await re.extractText(resumeFile!);
 
@@ -195,96 +190,157 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
     }
   }
 
-  void _handleGenerateJobDescription() {}
+  Future<void> _handleGenerateJobDescription() async {
+    ref.read(isGeneratingJobDescProvider.notifier).state = true;
+    try {
+      if (_jobTitleController.text.isEmpty) return;
+
+      final aiService = AiService();
+      UserUsageService.incrementActiveUserAnalyses();
+      final response = await aiService.generateJobDescription(
+        _jobTitleController.text,
+        ref,
+      );
+
+      _jobDescController.text = response;
+      Navigator.pop(context);
+    } catch (e) {
+      debugPrint("Error $e");
+      Fluttertoast.showToast(
+        msg: "Error while generating job description : $e",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+      rethrow;
+    } finally {
+      ref.read(isGeneratingJobDescProvider.notifier).state = false;
+    }
+  }
 
   Future _showModal() {
     return showModalBottomSheet(
       backgroundColor: Colors.white,
       context: context,
-      builder: (context) => SizedBox(
-        width: double.infinity,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 24, horizontal: 8),
-          child: Column(
-            children: [
-              Text(
-                "Find job description",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                'Find and paste job description from popular job sites',
-                style: TextStyle(fontWeight: FontWeight.w500),
-              ),
-              SizedBox(height: 32),
-              Wrap(
-                spacing: 24,
-                children: [
-                  GestureDetector(
-                    onTap: _openLinkedInJobs,
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/linkedin-logo.svg',
-                          width: 32,
-                          height: 32,
-                        ),
+      builder: (context) {
+        return Consumer(
+          builder: (BuildContext context, WidgetRef ref, Widget? child) {
+            final isGeneratingJobDesc = ref.watch(isGeneratingJobDescProvider);
+            return SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+                child: Column(
+                  children: [
+                    Text(
+                      "Find job description",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: _openIndeedJobs,
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/Indeed_logo.svg',
-                          width: 32,
-                          height: 32,
-                        ),
-                      ),
+                    Text(
+                      'Find and paste job description from popular job sites',
+                      style: TextStyle(fontWeight: FontWeight.w500),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 32),
+                    SizedBox(height: 32),
+                    Wrap(
+                      spacing: 24,
+                      children: [
+                        GestureDetector(
+                          onTap: _openLinkedInJobs,
+                          child: Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.05),
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Center(
+                              child: SvgPicture.asset(
+                                'assets/icons/linkedin-logo.svg',
+                                width: 32,
+                                height: 32,
+                              ),
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _openIndeedJobs,
+                          child: Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.05),
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Center(
+                              child: SvgPicture.asset(
+                                'assets/icons/Indeed_logo.svg',
+                                width: 32,
+                                height: 32,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 32),
 
-              Container(
-                color: Colors.black.withValues(alpha: 0.1),
-                height: 1.0,
-              ),
-              SizedBox(height: 32),
-              Text(
-                "Want to test ?",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                "Generate job description with AI",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-              ),
-              SizedBox(height: 16),
-              FilledButton(
-                onPressed: _handleGenerateJobDescription,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 12,
-                  children: [Icon(LucideIcons.sparkles), Text("Generate")],
+                    Container(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      height: 1.0,
+                    ),
+                    SizedBox(height: 32),
+                    Text(
+                      "Want to test ?",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      "Generate job description with AI",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: isGeneratingJobDesc
+                          ? null
+                          : _handleGenerateJobDescription,
+                      child: isGeneratingJobDesc
+                          ? Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 12,
+                              children: [
+                                Icon(LucideIcons.sparkles),
+                                Text("Generate"),
+                              ],
+                            ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -301,7 +357,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
       itemBuilder: (context, suggestion) => ListTile(title: Text(suggestion)),
       onSelected: (suggestion) {
         _jobTitleController.text = suggestion;
-        setState(() {}); // Ensure UI updates after selection
+        setState(() {});
       },
       suggestionsCallback: (pattern) {
         return suggestions
@@ -436,11 +492,12 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                         TextFormField(
                           controller: _jobDescController,
                           keyboardType: TextInputType.multiline,
-                          minLines: 3,
+                          minLines: 4,
                           maxLines: 15,
+                          maxLength: 2000,
                           decoration: InputDecoration(
                             hintText:
-                                "Paste the exact job description from the job post (e.g., LinkedIn).",
+                                "Paste the exact job description from the job post (e.g., LinkedIn) or generate using AI.",
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {

@@ -85,6 +85,22 @@ class AiService {
     return result.output.content;
   }
 
+  Future<String> generateJobDescription(String jobTitle, WidgetRef ref) async {
+    final usage = await ref.read(userUsageProvider.future);
+    handleDailyLimitReached(usage);
+    String prompt =
+        """
+You are an expert in writing professional job descriptions using popular hiring standards.
+
+Given the following job title: $jobTitle
+Generate it in less than 1950 characters.
+
+Generate only the job description as plain text. Do not include any explanations, notes, headings, or formatting—just the job description content itself.
+""";
+
+    return await ask(prompt);
+  }
+
   Future<AnalysisReport> provideResumeAnalysisReport({
     required String resumeText,
     required String jobTitle,
@@ -93,13 +109,13 @@ class AiService {
     String? lang = 'french',
     required WidgetRef ref,
   }) async {
-    final usage = await ref.read(userUsageProvider.future);
-    debugPrint("User usage: ${usage.toMap()}");
-    handleDailyLimitReached(usage);
+    try {
+      final usage = await ref.read(userUsageProvider.future);
+      handleDailyLimitReached(usage);
 
-    final llm = initChatModel();
-    final systemPrompt =
-        '''
+      final llm = initChatModel();
+      final systemPrompt =
+          '''
 You are an expert Resume Analysis AI specialized in providing personalized and structured feedback.
 
 **YOUR TASK:**
@@ -123,11 +139,9 @@ LANGUAGE: $lang
 $outputFormat
 ''';
 
-    try {
       final userRef = FirebaseFirestore.instance
           .collection('users')
           .doc(userId);
-
 
       final response = await llm.invoke(PromptValue.string(systemPrompt));
       final content = jsonDecode(response.output.content);

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:hire_iq/services/config_service.dart';
@@ -34,6 +35,13 @@ class UserUsageService {
     }
   }
 
+  static Future<void> incrementActiveUserAnalyses() async {
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+    final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
+    final userUsageService = UserUsageService();
+    await userUsageService.incrementAnalyses(docRef);
+  }
+
 
   Future<void> incrementAnalyses(DocumentReference userRef) async {
     final usage = await getOrCreateUserUsage(userRef);
@@ -61,7 +69,6 @@ class UserUsageService {
 
 
 void handleDailyLimitReached(UserUsage userUsage)  {
-  debugPrint("User usage ${userUsage.toMap()}");
   final hasReachedDailyLimit = userUsage.analysesCount >= userUsage.dailyLimit;
   if (hasReachedDailyLimit) {
     Fluttertoast.showToast(
