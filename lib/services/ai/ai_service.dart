@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:hire_iq/constants/ai_config.dart';
 import 'package:hire_iq/models/analysis_report.dart' show AnalysisReport;
 import 'package:hire_iq/providers/user_usage_provider.dart';
 import 'package:hire_iq/services/ai/chat_models/groq_chat_model.dart';
@@ -79,10 +80,27 @@ class AiService {
     return model.chatInstance;
   }
 
-  Future<String> ask(String message) async {
+  Future<String> ask({required String message, String? model}) async {
     final llm = initChatModel();
-    final result = await llm.invoke(PromptValue.string(message));
+    final result = await llm.invoke(PromptValue.string(message), options: ChatOpenAIOptions(
+      model: model ?? aiConfig.models.groq.meta_llama_guard_4_12b
+    ));
     return result.output.content;
+  }
+
+  Future<String> generateJobDescription(String jobTitle, WidgetRef ref) async {
+    final usage = await ref.read(userUsageProvider.future);
+    handleDailyLimitReached(usage);
+    String prompt = """
+You are an expert in writing professional job descriptions that follow common patterns used in well-written job offer posts.
+
+Given the following job title: $jobTitle
+
+The text should be between 700 and 1,980 characters.
+
+Output only the job description as clean, plain text—do not include any explanation, notes, headings, or formatting; only the description itself.
+""";
+    return await ask(message: prompt);
   }
 
   Future<AnalysisReport> provideResumeAnalysisReport({
@@ -90,16 +108,16 @@ class AiService {
     required String jobTitle,
     required String jobDescription,
     required String userId,
-    String? lang = 'french',
+    String? lang = 'english',
     required WidgetRef ref,
   }) async {
-    final usage = await ref.read(userUsageProvider.future);
-    debugPrint("User usage: ${usage.toMap()}");
-    handleDailyLimitReached(usage);
+    try {
+      final usage = await ref.read(userUsageProvider.future);
+      handleDailyLimitReached(usage);
 
-    final llm = initChatModel();
-    final systemPrompt =
-        '''
+      final llm = initChatModel();
+      final systemPrompt =
+          '''
 You are an expert Resume Analysis AI specialized in providing personalized and structured feedback.
 
 **YOUR TASK:**
@@ -123,11 +141,9 @@ LANGUAGE: $lang
 $outputFormat
 ''';
 
-    try {
       final userRef = FirebaseFirestore.instance
           .collection('users')
           .doc(userId);
-
 
       final response = await llm.invoke(PromptValue.string(systemPrompt));
       final content = jsonDecode(response.output.content);

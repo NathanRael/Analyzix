@@ -181,7 +181,7 @@ final Map<String, dynamic> _rawAiConfig = {
     // "ollama": 'http://localhost:11434/v1',
   },
 
-  // --- Model Names (Compile-time constants from Groq's new list) ---
+  // --- Model Names (Comp  ile-time constants from Groq's new list) ---
   "models": const {
     "groq": {
       "openai_gpt_oss_120b": 'openai/gpt-oss-120b',
