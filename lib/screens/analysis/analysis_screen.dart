@@ -481,19 +481,24 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                               ),
                             ),
                             if (_jobTitleController.text.isNotEmpty) ...[
-                              RichText(
-                                text: TextSpan(
-                                  text: 'Find job ads online',
-                                  style: TextStyle(
-                                    color: Colors.blue,
-                                    decoration: TextDecoration.underline,
-                                    fontSize: 14,
+                              GestureDetector(
+                                onTap: _showModal,
+                                behavior: HitTestBehavior.translucent,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                                  child: RichText(
+                                    text: TextSpan(
+                                      text: 'Find job ads online',
+                                      style: TextStyle(
+                                        color: Colors.blue,
+                                        decoration: TextDecoration.underline,
+                                        fontSize: 16,
+                                      ),
+                                    ),
                                   ),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = _showModal,
                                 ),
                               ),
-                            ],
+                            ]
                           ],
                         ),
                         TextFormField(

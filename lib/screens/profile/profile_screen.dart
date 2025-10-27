@@ -20,6 +20,16 @@ class ProfileScreen extends ConsumerStatefulWidget {
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _authService = AuthService();
 
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.invalidate(userUsageProvider);
+    });
+    super.initState();
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final activeUserAsync = ref.watch(activeUserProvider);

@@ -80,6 +80,6 @@ void handleDailyLimitReached(UserUsage userUsage)  {
       textColor: Colors.white,
       fontSize: 16.0,
     );
-    throw Exception("Daily analysis limit reached");
+    return;
   }
 }

@@ -83,12 +83,14 @@ class AiService {
   Future<String> ask({required String message, String? model}) async {
     final llm = initChatModel();
     final result = await llm.invoke(PromptValue.string(message), options: ChatOpenAIOptions(
-      model: model ?? aiConfig.models.groq.meta_llama_guard_4_12b
+      model: model ?? aiConfig.models.groq.llama_3_1_8b_instant,
+      maxTokens: 480
     ));
     return result.output.content;
   }
 
   Future<String> generateJobDescription(String jobTitle, WidgetRef ref) async {
+    ref.invalidate(userUsageProvider);
     final usage = await ref.read(userUsageProvider.future);
     handleDailyLimitReached(usage);
     String prompt = """
@@ -112,6 +114,7 @@ Output only the job description as clean, plain text—do not include any explan
     required WidgetRef ref,
   }) async {
     try {
+      ref.invalidate(userUsageProvider);
       final usage = await ref.read(userUsageProvider.future);
       handleDailyLimitReached(usage);
 
@@ -148,7 +151,6 @@ $outputFormat
       final response = await llm.invoke(PromptValue.string(systemPrompt));
       final content = jsonDecode(response.output.content);
       final formatedResponse = AnalysisReport.fromMap(content);
-
       await _userUsageService.incrementAnalyses(userRef);
 
       return formatedResponse;
