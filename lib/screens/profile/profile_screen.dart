@@ -45,7 +45,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Container(color: Colors.black.withOpacity(0.1), height: 1.0),
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(),
       body: activeUserAsync.when(
         data: (activeUser) {
           return Padding(

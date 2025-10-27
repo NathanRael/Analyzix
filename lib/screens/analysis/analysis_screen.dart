@@ -438,7 +438,6 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           child: Container(color: Colors.black.withOpacity(0.1), height: 1.0),
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SingleChildScrollView(

@@ -1,20 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart'
-    show
-        ThemeData,
-        ColorScheme,
-        InputDecorationTheme,
-        Colors,
-        EdgeInsets,
-        BorderRadius,
-        BorderSide,
-        OutlineInputBorder,
-        ButtonStyle,
-        WidgetStatePropertyAll,
-        RoundedRectangleBorder,
-        FilledButtonThemeData;
+    show ThemeData, ColorScheme, InputDecorationTheme, Colors, EdgeInsets, BorderRadius, BorderSide, OutlineInputBorder, ButtonStyle, WidgetStatePropertyAll, RoundedRectangleBorder, FilledButtonThemeData, PageTransitionsTheme, TargetPlatform;
 import 'package:flutter/src/painting/text_style.dart';
+import 'package:go_transitions/go_transitions.dart';
 
 class AppTheme {
   final ThemeData themeData = ThemeData(
@@ -26,6 +15,14 @@ class AppTheme {
     ).copyWith(
       secondary: AppColors.secondary,
       primary: AppColors.primary
+    ),
+
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: GoTransitions.fadeUpwards,
+        TargetPlatform.iOS: GoTransitions.cupertino,
+        TargetPlatform.macOS: GoTransitions.cupertino,
+      },
     ),
 
     // 2. You can still set individual properties if needed:
