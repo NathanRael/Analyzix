@@ -103,7 +103,7 @@ class _ResumeUploadState extends State<ResumeUpload> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              Text("(PDF, DOCX, TXT) "),
+                              Text("(PDF or IMAGE) "),
                             ],
                           ),
                           FilledButton(

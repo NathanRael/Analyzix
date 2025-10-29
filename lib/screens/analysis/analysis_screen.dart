@@ -1,7 +1,8 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,13 +13,15 @@ import 'package:hire_iq/constants/job_title.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
+import 'package:hire_iq/services/file_service.dart';
 import 'package:hire_iq/services/resume_extractor_service.dart'
     show ResumeExtractorService;
 import 'package:hire_iq/services/resume_submission_service.dart';
 import 'package:hire_iq/services/user_usage_service.dart';
 import 'package:hire_iq/utils/app_theme.dart';
+import 'package:hire_iq/utils/pdf_to_image_converter.dart';
+import 'package:hire_iq/utils/toast.dart';
 import 'package:hire_iq/widgets/analysis_screen/resume_upload.dart';
-import 'package:hire_iq/widgets/shared/app_bottom_navigation.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -41,7 +44,8 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   PlatformFile? resumeFile;
   bool _isAnalyzing = false;
   String? fileError;
-  String _selectedLanguage = 'English'; // Added for language selection
+  String _selectedLanguage = 'English';
+  String? _displayImagePath;
 
   @override
   void initState() {
@@ -60,7 +64,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   void _pickFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ["jpg", "pdf", "doc", "docx", "png"],
+      allowedExtensions: ["jpg", "pdf", "png"],
       withData: true,
     );
     if (result != null) {
@@ -111,16 +115,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         final extractedText = await re.extractText(resumeFile!);
 
         if (extractedText == null) {
-          Fluttertoast.showToast(
-            msg:
-                "Unable to analyze resume :  can't extract text from the resume",
-            toastLength: Toast.LENGTH_SHORT,
-            gravity: ToastGravity.BOTTOM,
-            timeInSecForIosWeb: 1,
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-            fontSize: 16.0,
-          );
+          showToastError("Unable to extract content from file");
           return;
         }
 
@@ -134,7 +129,18 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           lang: _selectedLanguage,
         );
 
-        final resumeAnalysisService = ResumeSubmissionService();
+        final fileService = FileService();
+        final filePath = resumeFile!.path!;
+        String? publicId = "";
+        List<String> imagesPath = [];
+
+        if (['png', 'jpeg', 'jpg', "pdf"].contains(resumeFile!.extension)) {
+          imagesPath = resumeFile!.extension! == "pdf"
+              ? await convertPdfPagesToTempImageFiles(filePath)
+              : [filePath];
+          publicId = await fileService.uploadImage(imagesPath[0]);
+        }
+
         final docRef = _fireStore.collection("resumeSubmissions").doc();
         final id = docRef.id;
 
@@ -146,24 +152,19 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           resumeText: extractedText,
           analysisReport: analysisReport,
           createdAt: DateTime.now(),
+          resumePublicId: publicId,
         );
 
+        final resumeAnalysisService = ResumeSubmissionService();
         await resumeAnalysisService.insertResumeSubmission(resumeSubmission);
+
         _clearForm();
         setState(() {});
         await Future.delayed(Duration(milliseconds: 100));
         ref.invalidate(userResumeSubmissionsProvider);
         context.push("/analysis/$id");
       } catch (e) {
-        Fluttertoast.showToast(
-          msg: "Error while analyzing resume : $e",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: Colors.red,
-          textColor: Colors.white,
-          fontSize: 16.0,
-        );
+        showToastError("Error while analyzing resume : $e");
       } finally {
         setState(() {
           _isAnalyzing = false;
@@ -371,21 +372,20 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         ),
         onChanged: (value) {
           final exists = suggestions.any(
-                (s) => s.toLowerCase() == value.toLowerCase(),
+            (s) => s.toLowerCase() == value.toLowerCase(),
           );
           if (!exists) {
             _jobTitleController.text = value;
           }
         },
         validator: (value) =>
-        value == null || value.isEmpty ? 'Please enter a job title' : null,
+            value == null || value.isEmpty ? 'Please enter a job title' : null,
         onTapOutside: (event) {
           focusNode.unfocus();
         },
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -485,7 +485,10 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                                 onTap: _showModal,
                                 behavior: HitTestBehavior.translucent,
                                 child: Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 12,
+                                    horizontal: 8,
+                                  ),
                                   child: RichText(
                                     text: TextSpan(
                                       text: 'Find job ads online',
@@ -498,7 +501,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                                   ),
                                 ),
                               ),
-                            ]
+                            ],
                           ],
                         ),
                         TextFormField(

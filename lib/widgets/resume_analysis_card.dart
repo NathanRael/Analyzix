@@ -1,5 +1,9 @@
+import 'package:cloudinary_flutter/image/cld_image.dart';
+import 'package:cloudinary_url_gen/transformation/adjust/adjust.dart';
+import 'package:cloudinary_url_gen/transformation/transformation.dart';
 import 'package:flutter/material.dart';
 import 'package:hire_iq/models/resume_submission.dart' show ResumeSubmission;
+import 'package:hire_iq/services/file_service.dart';
 import 'package:hire_iq/utils/app_theme.dart' show AppColors;
 import 'package:hire_iq/widgets/score_indicator.dart';
 import 'package:intl/intl.dart';
@@ -14,7 +18,6 @@ class ResumeAnalysisCard extends StatelessWidget {
     required this.submission,
     required this.onTap,
   });
-
 
   @override
   Widget build(BuildContext context) {
@@ -40,18 +43,27 @@ class ResumeAnalysisCard extends StatelessWidget {
                     topLeft: Radius.circular(8),
                     topRight: Radius.circular(8),
                   ),
-                  child: Image.asset(
-                    "assets/images/resume-example.jpg",
-                    fit: BoxFit.cover,
-                    height: 200,
+                  child: SizedBox(
+                    // The height property is moved to the parent container for better control
+                    height: 400,
                     width: double.infinity,
-                    alignment: Alignment.topRight,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: CldImageWidget(
+                        publicId: submission.resumePublicId ?? "1_vrty0h",
+                        cloudinary: FileService().cloudinary,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
                 ),
                 Positioned(
                   bottom: 4,
                   right: 4,
-                  child: ScoreIndicator(score: submission.analysisReport?.overallScore, withWhiteBg: true,),
+                  child: ScoreIndicator(
+                    score: submission.analysisReport?.overallScore,
+                    withWhiteBg: true,
+                  ),
                 ),
               ],
             ),
@@ -69,23 +81,21 @@ class ResumeAnalysisCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(
-                  LucideIcons.calendar,
-                  size: 20,
-                ),
+                Icon(LucideIcons.calendar, size: 20),
                 SizedBox(width: 4),
                 Text(
                   DateFormat.yMMMd().format(submission.createdAt),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w500),
                 ),
               ],
             ),
             Container(
               decoration: BoxDecoration(
                 border: Border(
-                  left: BorderSide(color: AppColors.primary.withOpacity(0.4), width: 3),
+                  left: BorderSide(
+                    color: AppColors.primary.withOpacity(0.4),
+                    width: 3,
+                  ),
                 ),
               ),
               padding: EdgeInsets.fromLTRB(8, 6, 0, 6),
