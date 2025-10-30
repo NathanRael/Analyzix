@@ -13,6 +13,7 @@ import 'package:hire_iq/constants/job_title.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 import 'package:hire_iq/providers/resume_submission_provider.dart';
 import 'package:hire_iq/services/ai/ai_service.dart';
+import 'package:hire_iq/services/ai/ai_http_service.dart';
 import 'package:hire_iq/services/file_service.dart';
 import 'package:hire_iq/services/resume_extractor_service.dart'
     show ResumeExtractorService;
@@ -371,11 +372,14 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
           hintText: "Which job do you want to apply for?",
         ),
         onChanged: (value) {
+          debugPrint("Value $value");
+
           final exists = suggestions.any(
             (s) => s.toLowerCase() == value.toLowerCase(),
           );
           if (!exists) {
             _jobTitleController.text = value;
+            setState(() {});
           }
         },
         validator: (value) =>

@@ -11,14 +11,11 @@ class FileService {
 
   final Cloudinary cloudinaryClient;
   final CloudinaryPublic cloudinaryPublic;
-  final Cloudinary cloudinary;
 
   FileService._internal()
     : cloudinaryClient = CloudinaryObject.fromCloudName(cloudName: "dcusfdw0j"),
-      cloudinaryPublic = CloudinaryPublic("dcusfdw0j", 'hire-iq'),
-      cloudinary = Cloudinary.fromStringUrl(
-        dotenv.env['CLOUDINARY_URL'] as String,
-      ) {
+      cloudinaryPublic = CloudinaryPublic("dcusfdw0j", 'hire-iq')
+      {
     debugPrint(
       "FileService Singleton instance created and both Cloudinary clients initialized.",
     );
@@ -51,7 +48,8 @@ class FileService {
 
   void removeImage(String publicId) async {
     try {
-      await cloudinary.uploader().destroy(DestroyParams(publicId: publicId));
+      // TODO : connect to backend server for security
+      // await cloudinary.uploader().destroy(DestroyParams(publicId: publicId));
     } on CloudinaryException catch (e) {
       debugPrint("Image remove error ${e.message}");
     }
