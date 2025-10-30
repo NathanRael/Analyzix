@@ -1,6 +1,6 @@
-# HireIQ - AI-Powered Resume Analyzer
+# Analyzix - AI-Powered Resume Analyzer
 
-**HireIQ** is a mobile application built to help job seekers optimize their resumes for specific job
+**Analyzix** is a mobile application built to help job seekers optimize their resumes for specific job
 opportunities. By using AI, it analyzes a user's resume against a job description and provides
 actionable feedback to improve its effectiveness and pass through Applicant Tracking Systems (ATS).
 The app is developed with Flutter and Firebase, ensuring a smooth, cross-platform experience.
@@ -10,7 +10,7 @@ The app is developed with Flutter and Firebase, ensuring a smooth, cross-platfor
 - [x] **Secure User Authentication**: Simple and secure login and sign-up using Firebase
   Authentication.
 - [x] **Resume Submission**: Upload a resume as a PDF or paste raw text for analysis.
-- [ ] **Cloudinary File Storage**: Securely stores all uploaded resume files using Cloudinary for
+- [x] **Cloudinary File Storage**: Securely stores all uploaded resume files using Cloudinary for
   robust and scalable management.
 - [x] **AI-Powered Analysis**: Provides a detailed breakdown of your resume, including:
     - An overall match score.
@@ -33,7 +33,7 @@ The app is developed with Flutter and Firebase, ensuring a smooth, cross-platfor
 
 ## 🚀 Installation Guide
 
-Follow these steps to get a local copy of HireIQ up and running.
+Follow these steps to get a local copy of Analyzix up and running.
 
 ### Prerequisites
 
@@ -45,7 +45,7 @@ Follow these steps to get a local copy of HireIQ up and running.
 
 1. **Clone the Repository**
    ```sh
-   git clone https://github.com/NathanRael/HireIQ.git
+   git clone https://github.com/NathanRael/Analyzix.git
    cd HireIQ
    ```
 

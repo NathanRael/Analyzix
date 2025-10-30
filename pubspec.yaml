@@ -75,6 +75,7 @@ dependencies:
   cloudinary_api: ^1.1.1
   cloudinary_public: ^0.23.1
   pdf_image_renderer: ^1.0.1
+  firebase_app_check: ^0.4.1+1
 
 
 
@@ -97,7 +98,8 @@ dev_dependencies:
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
-flutter_icons:
+# flutter pub run flutter_launcher_icons:main
+flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icons/logo.png"

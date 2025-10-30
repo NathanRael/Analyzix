@@ -51,7 +51,7 @@ class ResumeAnalysisCard extends StatelessWidget {
                       alignment: Alignment.topCenter,
                       child: CldImageWidget(
                         publicId: submission.resumePublicId ?? "1_vrty0h",
-                        cloudinary: FileService().cloudinary,
+                        cloudinary: FileService().cloudinaryClient,
                         fit: BoxFit.cover,
                       ),
                     ),

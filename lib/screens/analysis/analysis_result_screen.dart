@@ -60,7 +60,7 @@ class _AnalysisResultScreenState extends ConsumerState<AnalysisResultScreen> {
 
       _resumeSubmissionService.updateResumeSubmissionAnalysisReport(
         userResumeSubmission.id,
-        analysisReport,
+        analysisReport!,
       );
       ref.invalidate(userResumeSubmissionProvider);
     } catch (e) {

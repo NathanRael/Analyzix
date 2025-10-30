@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Column(
                         children: [
                           Text(
-                            "HireIQ",
+                            "Analyzix",
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
