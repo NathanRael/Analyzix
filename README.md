@@ -10,7 +10,7 @@ The app is developed with Flutter and Firebase, ensuring a smooth, cross-platfor
 - [x] **Secure User Authentication**: Simple and secure login and sign-up using Firebase
   Authentication.
 - [x] **Resume Submission**: Upload a resume as a PDF or paste raw text for analysis.
-- [ ] **Cloudinary File Storage**: Securely stores all uploaded resume files using Cloudinary for
+- [x] **Cloudinary File Storage**: Securely stores all uploaded resume files using Cloudinary for
   robust and scalable management.
 - [x] **AI-Powered Analysis**: Provides a detailed breakdown of your resume, including:
     - An overall match score.
