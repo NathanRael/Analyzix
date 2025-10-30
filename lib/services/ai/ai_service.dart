@@ -25,7 +25,7 @@ class AiService {
   }
 
   Future<String> ask({required String message}) async {
-    return _aiHttpService.ask(message);
+    return await _aiHttpService.ask(message);
   }
 
   Future<String> generateJobDescription(String jobTitle, WidgetRef ref) async {
@@ -58,17 +58,28 @@ Output only the job description as clean, plain text—do not include any explan
       final usage = await ref.read(userUsageProvider.future);
       handleDailyLimitReached(usage);
 
-      final formatedResponse = _aiHttpService.provideResumeAnalysisReport(
-        resumeText: resumeText,
-        jobTitle: jobTitle,
-        jobDescription: jobDescription,
-      );
+      AnalysisReport? formattedResponse;
+      int delayMs = 500;
+      int maxAttempts = 3;
+      while (maxAttempts > 0 && formattedResponse == null) {
+        formattedResponse = await _aiHttpService.provideResumeAnalysisReport(
+          resumeText: resumeText,
+          jobTitle: jobTitle,
+          jobDescription: jobDescription,
+          lang: lang
+        );
+        maxAttempts--;
+        if (formattedResponse == null && maxAttempts > 0) {
+          await Future.delayed(Duration(milliseconds: delayMs));
+          delayMs *= 2;
+        }
+      }
       final userRef = FirebaseFirestore.instance
           .collection('users')
           .doc(userId);
       await _userUsageService.incrementAnalyses(userRef);
 
-      return formatedResponse;
+      return formattedResponse!;
     } catch (e) {
       debugPrint("Error while analyzing resume : $e");
       rethrow;

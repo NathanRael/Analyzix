@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:hire_iq/models/analysis_report.dart';
 import 'package:hire_iq/services/api_client.dart';
+import 'package:hire_iq/utils/toast.dart';
 
 class AiHttpService {
   final dio = ApiClient().dio;
@@ -15,7 +17,7 @@ class AiHttpService {
     }
   }
 
-  Future<AnalysisReport> provideResumeAnalysisReport({
+  Future<AnalysisReport?> provideResumeAnalysisReport({
     required String resumeText,
     required String jobTitle,
     required String jobDescription,
@@ -35,7 +37,9 @@ class AiHttpService {
       final data = decodedData['data'];
       return AnalysisReport.fromMap(data);
     } catch (e) {
-      rethrow;
+      debugPrint("Error while analyzing resume : $e");
+      showToastError("Error while analyzing, retrying ...");
+      return null;
     }
   }
 }
