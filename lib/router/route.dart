@@ -11,13 +11,15 @@ import 'package:hire_iq/screens/history/history_screen.dart';
 import 'package:hire_iq/screens/offline_screen.dart';
 import 'package:hire_iq/screens/profile/profile_screen.dart';
 import 'package:hire_iq/utils/route_persistence_observer.dart';
+import 'package:hire_iq/widgets/scaffold_with_navbar.dart';
+import 'package:go_transitions/go_transitions.dart';
 
 final _auth = FirebaseAuth.instance;
 
 final route = GoRouter(
   initialLocation: '/login',
   refreshListenable: GoRouterRefreshStream(_auth.authStateChanges()),
-  routes: <GoRoute>[
+  routes: <RouteBase>[
     GoRoute(
       path: '/login',
       builder: (BuildContext context, GoRouterState state) {
@@ -31,34 +33,55 @@ final route = GoRouter(
       },
     ),
     GoRoute(
-      path: '/analysis',
-      name: 'analysis',
-      builder: (BuildContext context, GoRouterState state) =>
-          const AnalysisScreen(),
-    ),
-    GoRoute(
       path: '/analysis/:resumeSubmissionId',
       builder: (BuildContext context, GoRouterState state) =>
-          // AnalysisResultScreen(resumeSubmissionId: "j0ccqTunN8LuUjJo65n2"),
-      AnalysisResultScreen(
-            resumeSubmissionId: state.pathParameters["resumeSubmissionId"]!.trim(),
+          AnalysisResultScreen(
+            resumeSubmissionId: state.pathParameters["resumeSubmissionId"]!
+                .trim(),
           ),
     ),
     GoRoute(
       path: '/offline',
       builder: (context, state) => const OfflineScreen(),
     ),
-    GoRoute(
-      path: '/history',
-      name: 'history',
-      builder: (BuildContext context, GoRouterState state) =>
-          const HistoryScreen(),
-    ),
-    GoRoute(
-      path: '/profile',
-      name: 'profile',
-      builder: (BuildContext context, GoRouterState state) =>
-          const ProfileScreen(),
+    StatefulShellRoute.indexedStack(
+      builder:
+          (
+            BuildContext context,
+            GoRouterState state,
+            StatefulNavigationShell navigationShell,
+          ) {
+            return ScaffoldWithNavBar(navigationShell: navigationShell);
+          },
+      branches: <StatefulShellBranch>[
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/analysis',
+              name: 'analysis',
+              builder: (context, state) => const AnalysisScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/history',
+              name: 'history',
+              builder: (context, state) => const HistoryScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/profile',
+              name: 'profile',
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
+        ),
+      ],
     ),
   ],
   redirect: (context, state) async {

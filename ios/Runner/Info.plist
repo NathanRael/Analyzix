@@ -8,6 +8,11 @@
     <string>com.googleusercontent.apps.70915927229-99d906cp9ltg1mibaj6aid27rk0a3aoq</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>LSApplicationQueriesSchemes</key>
+    <array>
+      <string>sms</string>
+      <string>tel</string>
+    </array>
 	<key>CFBundleDisplayName</key>
 	<string>Hire Iq</string>
 	<key>CFBundleExecutable</key>

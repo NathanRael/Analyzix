@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:hire_iq/models/analysis_report.dart';
 import 'package:hire_iq/models/resume_submission.dart';
 
+
+
+
 class ResumeSubmissionService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final _collectionName = "resumeSubmissions";
@@ -26,6 +29,7 @@ class ResumeSubmissionService {
     final CollectionReference submissionsCollection = _firestore.collection(
       _collectionName,
     );
+
 
     try {
       await submissionsCollection.doc(submission.id).set(submission.toMap());

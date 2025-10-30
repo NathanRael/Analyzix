@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hire_iq/services/auth_service.dart';
+import 'package:hire_iq/widgets/app_footer_credit.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -47,12 +48,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
   }
 
-  void _handleRegister() async { // Made async to await the service call
+  void _handleRegister() async {
+    // Made async to await the service call
     setState(() {
       _isLoading = true;
     });
     if (_formKey.currentState!.validate()) {
-      await _authService.registerWithEmailPassword( // Await the service call
+      await _authService.registerWithEmailPassword(
+        // Await the service call
         _emailController.text,
         _passwordController.text,
         _nameController.text,
@@ -79,7 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 spacing: 24,
                 children: [
-                  SizedBox(height: 32,),
+                  SizedBox(height: 32),
                   Column(
                     children: [
                       SvgPicture.asset(logo, width: 128, height: 128),
@@ -93,16 +96,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
-                          Text("Create your account, and start analyzing your resume",textAlign: TextAlign.center, style: TextStyle(
+                          Text(
+                            "Create your account, and start analyzing your resume",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                               // fontStyle: FontStyle.italic,
-                          ),)
+                            ),
+                          ),
                         ],
                       ),
                     ],
                   ),
-                  SizedBox(height: 12,),
+                  SizedBox(height: 12),
                   Form(
                     key: _formKey,
                     child: Column(
@@ -127,7 +134,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 prefixIcon: Icon(Iconsax.user, size: 20),
                               ),
                               validator: (value) =>
-                              (value == null || value.isEmpty)
+                                  (value == null || value.isEmpty)
                                   ? "Name cannot be empty"
                                   : null,
                             ),
@@ -153,9 +160,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 prefixIcon: Icon(Iconsax.send_2, size: 20),
                               ),
                               validator: (value) {
-                                if (value == null || value.isEmpty) return "Email cannot be empty";
-                                final emailRegex = RegExp(r'^.+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}$');
-                                return emailRegex.hasMatch(value) ? null : 'Invalid email format';
+                                if (value == null || value.isEmpty)
+                                  return "Email cannot be empty";
+                                final emailRegex = RegExp(
+                                  r'^.+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}$',
+                                );
+                                return emailRegex.hasMatch(value)
+                                    ? null
+                                    : 'Invalid email format';
                               },
                             ),
                           ],
@@ -181,7 +193,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 prefixIcon: Icon(Iconsax.key, size: 20),
                               ),
                               validator: (value) =>
-                              value == null || value.isEmpty ? "Password cannot be empty" : null,
+                                  value == null || value.isEmpty
+                                  ? "Password cannot be empty"
+                                  : null,
                             ),
                           ],
                         ),
@@ -224,8 +238,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           width: double.infinity,
                           height: 48,
                           child: FilledButton(
-                            onPressed: _isLoading ? null : _handleRegister, // Disable when loading
-                            child: _isLoading // Show loading indicator when loading
+                            onPressed: _isLoading ? null : _handleRegister,
+                            // Disable when loading
+                            child:
+                                _isLoading // Show loading indicator when loading
                                 ? const CircularProgressIndicator(
                                     color: Colors.white,
                                   )
@@ -238,22 +254,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Column(
                     spacing: 12,
                     children: [
-                      Text(
-                        "Or continue with",
-                        style: TextStyle(
-                          fontSize: 16,
-                        ),
-                      ),
+                      Text("Or continue with", style: TextStyle(fontSize: 16)),
                       SizedBox(
                         height: 48,
                         width: double.infinity,
                         child: OutlinedButton(
-                          onPressed: _isGoogleLoading ? null : _handleGoogleSignIn,
+                          onPressed: _isGoogleLoading
+                              ? null
+                              : _handleGoogleSignIn,
                           style: ButtonStyle(
                             side: MaterialStatePropertyAll(
-                              BorderSide(
-                                color: Colors.black.withOpacity(0.2),
-                              ),
+                              BorderSide(color: Colors.black.withOpacity(0.2)),
                             ),
                             shape: MaterialStatePropertyAll(
                               RoundedRectangleBorder(
@@ -266,7 +277,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               : Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    SvgPicture.asset(googleLogo, width: 24, height: 24),
+                                    SvgPicture.asset(
+                                      googleLogo,
+                                      width: 24,
+                                      height: 24,
+                                    ),
                                     SizedBox(width: 12),
                                     Text(
                                       "Google",
@@ -295,7 +310,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             color: Theme.of(context).colorScheme.primary,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
-                            decorationColor: Theme.of(context).colorScheme.primary,
+                            decorationColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = _handleBackToLogin,
@@ -303,7 +320,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(height: 32,)
+                  AppFooterCredit(),
                 ],
               ),
             ),

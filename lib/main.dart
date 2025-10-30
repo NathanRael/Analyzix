@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart' show dotenv;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_transitions/go_transitions.dart';
 import 'package:hire_iq/router/route.dart' show route;
 import 'package:hire_iq/services/config_service.dart';
 import 'package:hire_iq/services/connection_service.dart';
@@ -31,6 +32,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    GoTransition.defaultCurve = Curves.easeInOut;
+    GoTransition.defaultDuration = const Duration(milliseconds: 600);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'HireIQ',

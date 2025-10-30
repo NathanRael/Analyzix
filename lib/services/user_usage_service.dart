@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:hire_iq/services/config_service.dart';
@@ -32,6 +33,13 @@ class UserUsageService {
       await docRef.set(newUsage.toMap());
       return newUsage;
     }
+  }
+
+  static Future<void> incrementActiveUserAnalyses() async {
+    final userId = FirebaseAuth.instance.currentUser!.uid;
+    final docRef = FirebaseFirestore.instance.collection('users').doc(userId);
+    final userUsageService = UserUsageService();
+    await userUsageService.incrementAnalyses(docRef);
   }
 
 

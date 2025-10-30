@@ -9,11 +9,15 @@ import 'auth_provider.dart';
 part 'user_usage_provider.g.dart';
 
 @riverpod
-Future<UserUsage> userUsage(Ref ref) {
-  final activeUser = ref.watch(activeUserProvider).value;
+Future<UserUsage> userUsage(Ref ref) async {
+  final activeUser = await ref.watch(activeUserProvider.future);
+
+  if (activeUser == null) {
+    throw Exception("Active user is null");
+  }
   final userRef = FirebaseFirestore.instance
       .collection("users")
-      .doc(activeUser!.id);
+      .doc(activeUser.id);
   final userUsageService = ref.watch(userUsageServiceProvider);
-  return userUsageService.getOrCreateUserUsage(userRef);
+  return await userUsageService.getOrCreateUserUsage(userRef);
 }

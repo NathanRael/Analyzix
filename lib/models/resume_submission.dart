@@ -6,7 +6,7 @@ class ResumeSubmission {
   final DocumentReference userId;
   final String jobTitle;
   final String jobDescription;
-  final String? resumeUrl;
+  final String? resumePublicId; // the converted image for cloudinary
   final String? resumeText;
 
   final AnalysisReport? analysisReport;
@@ -19,7 +19,7 @@ class ResumeSubmission {
     required this.userId,
     required this.jobTitle,
     required this.jobDescription,
-    this.resumeUrl,
+    this.resumePublicId,
     this.resumeText,
     this.analysisReport,
     required this.createdAt,
@@ -34,7 +34,6 @@ class ResumeSubmission {
       userId: data['userId'] as DocumentReference,
       jobTitle: data['jobTitle'] ?? '',
       jobDescription: data['jobDescription'] ?? '',
-      resumeUrl: data['resumeUrl'] as String?,
       resumeText: data['resumeText'] as String?,
 
       // MAPPING NEW FIELD: Casts the Firestore Map directly.
@@ -48,6 +47,7 @@ class ResumeSubmission {
       analyzedAt: data['analyzedAt'] != null
           ? (data['analyzedAt'] as Timestamp).toDate()
           : null,
+      resumePublicId: data['resumePublicId'] as String?,
     );
   }
 
@@ -58,15 +58,19 @@ class ResumeSubmission {
       userId: json['userId'] as DocumentReference,
       jobTitle: json['jobTitle'] as String,
       jobDescription: json['jobDescription'] as String,
-      resumeUrl: json['resumeUrl'] as String?,
       resumeText: json['resumeText'] as String?,
 
       // MAPPING NEW FIELD
-      analysisReport: json['analysisReport'] != null ? AnalysisReport.fromMap(json['analysisReport'] as Map<String, dynamic>) : null,
+      analysisReport: json['analysisReport'] != null
+          ? AnalysisReport.fromMap(
+              json['analysisReport'] as Map<String, dynamic>,
+            )
+          : null,
 
       // Assuming API provides DateTime/String that is converted externally
       createdAt: json['createdAt'] as DateTime,
       analyzedAt: json['analyzedAt'] as DateTime?,
+      resumePublicId: json['resumePublicId'] as String?,
     );
   }
 
@@ -76,7 +80,6 @@ class ResumeSubmission {
       'userId': userId,
       'jobTitle': jobTitle,
       'jobDescription': jobDescription,
-      if (resumeUrl != null) 'resumeUrl': resumeUrl,
       if (resumeText != null) 'resumeText': resumeText,
 
       // MAPPING NEW FIELD
@@ -84,6 +87,7 @@ class ResumeSubmission {
 
       'createdAt': Timestamp.fromDate(createdAt),
       if (analyzedAt != null) 'analyzedAt': Timestamp.fromDate(analyzedAt!),
+      if (resumePublicId != null) 'resumePublicId': resumePublicId,
     };
   }
 }

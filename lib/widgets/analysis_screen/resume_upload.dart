@@ -103,7 +103,7 @@ class _ResumeUploadState extends State<ResumeUpload> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              Text("(PDF, DOCX, TXT) "),
+                              Text("(PDF or IMAGE) "),
                             ],
                           ),
                           FilledButton(
@@ -134,15 +134,11 @@ class _ResumeUploadState extends State<ResumeUpload> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SvgPicture.asset(
-                            "assets/icons/pdf-file.svg",
-                            width: 48,
-                            height: 48,
-                          ),
+                          Image.asset("assets/icons/file.png", width: 48, height: 48,),
                           Text(
                             resumeFile!.name,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

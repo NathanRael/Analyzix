@@ -1,32 +1,24 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hire_iq/utils/app_theme.dart';
+// Note: We no longer need go_router imports here
+// import 'package:go_router/go_router.dart';
+// import 'package:hire_iq/utils/app_theme.dart'; // Ensure you have this import
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-class AppBottomNavigation extends StatefulWidget {
-  const AppBottomNavigation({super.key});
 
-  @override
-  State<AppBottomNavigation> createState() => _AppBottomNavigationState();
-}
+class AppBottomNavigation extends StatelessWidget {
+  final int selectedIndex;
+  final Function(int) onItemSelected;
 
-class _AppBottomNavigationState extends State<AppBottomNavigation> {
-  final List<String> _routes = const ['/analysis', '/history', '/profile'];
+  const AppBottomNavigation({
+    required this.selectedIndex,
+    required this.onItemSelected,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final String currentPath = GoRouterState.of(context).matchedLocation;
-
-    int currentIndex = _routes.indexWhere((route) {
-      return currentPath == route || currentPath.startsWith('$route/');
-    });
-
-    if (currentIndex == -1) {
-      currentIndex = 0;
-    }
-
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
@@ -42,10 +34,9 @@ class _AppBottomNavigationState extends State<AppBottomNavigation> {
           child: BottomNavigationBar(
             elevation: 0,
             backgroundColor: Colors.transparent,
-            currentIndex: currentIndex,
-            onTap: (int index) {
-              context.go(_routes[index]);
-            },
+            currentIndex: selectedIndex,
+            onTap: onItemSelected,
+
             unselectedItemColor: Colors.black.withOpacity(0.7),
             selectedItemColor: AppColors.primary,
             selectedLabelStyle: const TextStyle(

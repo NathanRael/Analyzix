@@ -20,6 +20,16 @@ class ProfileScreen extends ConsumerStatefulWidget {
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _authService = AuthService();
 
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.invalidate(userUsageProvider);
+    });
+    super.initState();
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final activeUserAsync = ref.watch(activeUserProvider);
@@ -45,7 +55,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Container(color: Colors.black.withOpacity(0.1), height: 1.0),
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(),
       body: activeUserAsync.when(
         data: (activeUser) {
           return Padding(

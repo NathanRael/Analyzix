@@ -200,7 +200,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(
