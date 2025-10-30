@@ -8,6 +8,7 @@ class ConfigService {
     await _remoteConfig.setDefaults(const {
       'daily_analysis_limit': 5,
       'owner_account_link': "https://www.linkedin.com/in/natana%C3%ABl-ralaivoavy-694447283/",
+      "backend_url" : "https://hire-iq-backend-nathanrael7517-p0akg5kl.leapcell.dev",
     });
 
     await _remoteConfig.setConfigSettings(
@@ -28,4 +29,6 @@ class ConfigService {
   int get dailyLimit => _remoteConfig.getInt('daily_analysis_limit');
 
   String get ownerAccountLink => _remoteConfig.getString('owner_account_link');
+
+  String get backendUrl => _remoteConfig.getString('backend_url');
 }

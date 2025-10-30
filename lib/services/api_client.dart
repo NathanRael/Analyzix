@@ -1,11 +1,9 @@
 import 'package:dio/dio.dart';
-/*import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';*/
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:hire_iq/services/config_service.dart';
 
 class ApiClient {
   static final ApiClient _instance = ApiClient._internal();
-  final Dio dio = Dio(BaseOptions(baseUrl: "${dotenv.env['BACKEND_BASE_URL']}/api"));
+  final Dio dio = Dio(BaseOptions(baseUrl: "${ConfigService().backendUrl}/api"));
 
   factory ApiClient() {
     return _instance;

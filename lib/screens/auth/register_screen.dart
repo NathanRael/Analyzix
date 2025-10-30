@@ -89,7 +89,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Column(
                         children: [
                           Text(
-                            "HireIQ",
+                            "Analyzix",
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
